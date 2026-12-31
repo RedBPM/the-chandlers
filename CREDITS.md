@@ -1,0 +1,52 @@
+# Credits for The Chandlers
+
+Written for this game: the city, the people, the cloak, the story and everything they say, the tunes and how it all plays.
+- **3D engine**: [three.js](https://threejs.org), MIT licence (`vendor/three-LICENSE.txt`).
+- **Movements**: Universal Animation Library 1 and 2 by [Quaternius](https://quaternius.com), CC0.
+- **Voices** (`data/vo/`): thirty-seven invented people. Each voice was made up from a written description by [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), Apache License 2.0, and their lines are spoken by [Chatterbox Turbo](https://github.com/resemble-ai/chatterbox) by Resemble AI, MIT licence. No real person was copied.
+- **Music** (`data/mus/`): written for this game and played with notes from the Fluid (R3) General MIDI SoundFont by Frank Wen, MIT licence, as split up in [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts).
+- **Sounds** (`data/sfx.ogg` and `data/loop/`), cut, mixed and levelled for this game from:
+  - [Battle for Wesnoth](https://github.com/wesnoth/wesnoth/tree/master/data/core/sounds), GNU GPL version 2 or later: blows, blades, bows, horns, coins and the guards' cries. By Lari Nieminen (zookeeper), Leonardo Magno Sampaio (leorock116), J.W. Bjerk (eleazar), Egoboo and others. The originals are at that link.
+  - [Flare: Empyrean Campaign](https://github.com/flareteam/flare-game), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): doors, steps, cloth, coins, fire, water, wind, the anvil and birds. The parts of `sfx.ogg` and `loop/` made from these are shared under the same licence.
+  - [ESC-50](https://github.com/karolpiczak/ESC-50) by Karol J. Piczak, only the clips marked CC0 or [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/):
+    - [rose_bark.wav](https://www.freesound.org/people/nfrae/sounds/100032/) by nfrae, CC0
+    - [Bassdrum_Shell_Ticks.aif](https://www.freesound.org/people/RutgerMuller/sounds/103995/) by RutgerMuller, CC0
+    - [water drop-01.aif](https://www.freesound.org/people/kijjaz/sounds/16746/) by kijjaz, CC BY
+    - [stevenClayLaughLoop.wav](https://www.freesound.org/people/nicStage/sounds/1791/) by nicStage, CC BY
+    - [Two bulls singing in the desert of Arizona](https://www.freesound.org/people/felix.blume/sounds/202111/) by felix.blume, CC0
+    - [Pigs in an intensive pigs farming, in Texas, USA.](https://www.freesound.org/people/felix.blume/sounds/208757/) by felix.blume, CC0
+    - [My Dog George.wav](https://www.freesound.org/people/ronfont/sounds/30344/) by ronfont, CC BY
+    - [cockeril.wav](https://www.freesound.org/people/Charliefarley/sounds/34119/) by Charliefarley, CC0
+    - [laughs2.wav](https://www.freesound.org/people/sagetyrtle/sounds/36164/) by sagetyrtle, CC0
+    - [crows.flac](https://www.freesound.org/people/aesqe/sounds/39835/) by aesqe, CC BY
+    - [20080302.sheeps.close.watermarked.wav](https://www.freesound.org/people/dobroide/sounds/49409/) by dobroide, CC BY
+    - [water_splash_10shots.wav](https://www.freesound.org/people/vibe_crc/sounds/50623/) by vibe_crc, CC0
+    - [door hinge squeak creak o,c.aiff](https://www.freesound.org/people/kyles/sounds/51805/) by kyles, CC0
+    - [Grillons3.WAV](https://www.freesound.org/people/J%20-%20Luc/sounds/57318/) by J - Luc, CC BY
+    - [hens.00.wav](https://www.freesound.org/people/dobroide/sounds/5996/) by dobroide, CC BY
+    - [Calf And Cow.wav](https://www.freesound.org/people/Benboncan/sounds/69422/) by Benboncan, CC BY
+    - [crow.wav](https://www.freesound.org/people/nigelcoop/sounds/75162/) by nigelcoop, CC0
+    - [20091211.barking.stairs.wav](https://www.freesound.org/people/dobroide/sounds/85362/) by dobroide, CC BY
+    - [Water_Drops.wav](https://www.freesound.org/people/kMoon/sounds/90797/) by kMoon, CC BY
+    - [Carrion Crows.wav](https://www.freesound.org/people/Benboncan/sounds/96950/) by Benboncan, CC BY
+    - [WATER POURING MULTIPLE.mp3](https://www.freesound.org/people/deankonidaris/sounds/102414/) by deankonidaris, CC BY
+    - [20100803.surf.seagulls.wav](https://www.freesound.org/people/dobroide/sounds/102852/) by dobroide, CC BY
+    - [bull 2 (C).wav](https://www.freesound.org/people/confusion_music/sounds/103424/) by confusion_music, CC BY
+    - [girl-laugh.wav](https://www.freesound.org/people/choplin/sounds/109759/) by choplin, CC BY
+    - [cat meow](https://www.freesound.org/people/tuberatanka/sounds/110011/) by tuberatanka, CC0
+    - [Window breaking.MP3](https://www.freesound.org/people/m1a2t3z4/sounds/112213/) by m1a2t3z4, CC0
+    - [dogbarks.wav](https://www.freesound.org/people/plingativator/sounds/114280/) by plingativator, CC BY
+    - [Buddy Bark.wav](https://www.freesound.org/people/InDaHouse20/sounds/114587/) by InDaHouse20, CC0
+    - [Door Open and Close - Close Mic.wav](https://www.freesound.org/people/E-Audio/sounds/118624/) by E-Audio, CC0
+    - [Door Open and Close - Ortf.wav](https://www.freesound.org/people/E-Audio/sounds/118625/) by E-Audio, CC0
+    - [110419-000_sheep_bleating.wav](https://www.freesound.org/people/reinsamba/sounds/119161/) by reinsamba, CC BY
+    - [20110503_clucking.04.wav](https://www.freesound.org/people/dobroide/sounds/120586/) by dobroide, CC BY
+    - [cock and hen.WAV](https://www.freesound.org/people/Setuniman/sounds/134049/) by Setuniman, CC BY
+    - [water dripping 2](https://www.freesound.org/people/hybu/sounds/139749/) by hybu, CC0
+    - [A pig grunting, grumbling and falling asleep (France, Limousin)](https://www.freesound.org/people/felix.blume/sounds/158746/) by felix.blume, CC0
+    - [sorana bells_sette_casa.wav](https://www.freesound.org/people/dADDoiT/sounds/56926/) by dADDoiT, CC0
+    - [church_bell.mp3](https://www.freesound.org/people/3bagbrew/sounds/59565/) by 3bagbrew, CC BY
+    - [20100418.marshes.storm.03.wav](https://www.freesound.org/people/dobroide/sounds/95035/) by dobroide, CC BY
+    - [clucking_chicken.wav](https://www.freesound.org/people/pillonoise/sounds/164216/) by pillonoise, CC BY
+    - [20100423.hungry.cats.01.wav](https://www.freesound.org/people/dobroide/sounds/95694/) by dobroide, CC BY
+    - [20100423.hungry.cats.02.wav](https://www.freesound.org/people/dobroide/sounds/95695/) by dobroide, CC BY
