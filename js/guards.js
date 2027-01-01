@@ -14,7 +14,7 @@ export class Guards extends Combat{
  look(p){if(p.noUp>this.t&&this.P[1]-p.p[1]>2.2)return 0;const P=this.P,e=[p.p[0],p.p[1]+1.6*p.s,p.p[2]],dx=P[0]-e[0],dz=P[2]-e[2],d=hy(dx,dz),dy=P[1]+1.2-e[1];if(d>46)return 0;const v=cl(this.conc),al=p.gs!=='calm'||p.wary>this.t;const lant=p.props?.includes('lant')&&d<5.5?.35:0;let rng=(2.0+27*Math.pow(Math.max(v,lant),.92))*(al?1.2:1)*this.D.see**.5;if(p.id==='xbow'||p.post?.high)rng*=1.2;if(d>rng&&!(p.foe&&d<3.5))return 0;const a=ab(wrap(Math.atan2(dx,dz)-p.yaw-p.lk[0]*.6)),near=d<1.5&&a<2.0&&v>.05;if(a>1.05&&!near)return 0;
   // people don't look up
   const up=dy>3?mix(1,.25,cl((dy-3)/6)):1;for(const h of[1.35,.75]){const D=Math.hypot(dx,P[1]+h-e[1],dz);const q=this.ph.ray(e[0],e[1],e[2],dx/D,(P[1]+h-e[1])/D,dz/D,D-.3,'awn cloth thin beam rail low');if(!q){for(const s of this.fx.puffs)if(s.s>.6&&hy(s.p[0]-(e[0]+P[0])/2,s.p[2]-(e[2]+P[2])/2)<s.s+.6)return 0;return cl((1-d/rng)*1.15+.12)*mix(1,.45,cl((a-.5)/.6))*up*cl(v*1.6+.12+lant)}}return 0}
- brain(p,dt){if(p.brawl&&!p.foe&&!p.cs){if(p.gs==='chase'){this.engage(p);return}p.want=0;this.sim.r_act(p,dt);return}
+ brain(p,dt){if(p.thf&&!p.cs){if(p.gs!=='calm'||p.thf.gone)p.thf=null;else{const q=p.thf,d=dst(p.p,q.p);p.busy=null;p.det=0;if(p.esc){p.want=d>1.3?Math.min(2.2,q.sp+(d-1.1)):0;p.dir=ang(p.p,q.p);p.face=p.dir}else if(d<1.1)p.want=0;else if(d<7){p.path=null;p.want=5.5;p.dir=ang(p.p,q.p);if(p.stuck>.5){p.stuck=0;this.sim.go(p,q.p[0],q.p[2])}}else{p.tfT=(p.tfT||0)-dt;if(p.tfT<0||!p.path||p.pi>=p.path.length){p.tfT=1;this.sim.go(p,q.p[0],q.p[2])}this.sim.walk(p,dt,5.5)}return}}p.esc=0;if(p.brawl&&!p.foe&&!p.cs){if(p.gs==='chase'){this.engage(p);return}p.want=0;this.sim.r_act(p,dt);return}
   // a man on a wall gets a shout, not a sword
   const pl=this.pl;if(p.gs==='calm'&&p.vis>.15&&p.cool<0&&p.d<20&&!p.q.length&&(pl.st==='climb'||pl.pos[1]-hgt(pl.pos[0],pl.pos[2])>3.2&&pl.st!=='hay')&&!this.cause(p)){p.cool=R(16,30);this.say(p,'g_climb');p.q=[{t:'do',clip:'Idle_FoldArms',T:R(2.5,4),at:{p:this.P}}];return}
   if(p.lt-dt<=0&&(p.vis||0)<=0&&p.gs==='calm'&&!p.cs)p.vis=this.look(p)>.15&&!this.cause(p)?.2:0;
@@ -24,7 +24,7 @@ export class Guards extends Combat{
  // what each of them knows, and who told him
  know(p){const P=this.P;if(p.vis>0){p.kn=[P[0],P[1],P[2]];p.knT=this.t}else if((p.kT=(p.kT||0)-.016)<0){p.kT=.5;for(const q of this.sim.L)if(q!==p&&q.k.guard&&q.alive&&q.knT>(p.knT||-99)+.4&&dst(q.p,p.p)<13&&ab(q.p[1]-p.p[1])<5){p.kn=q.kn.slice();p.knT=q.knT}}return this.t-(p.knT??-99)}
  alarm(p,quiet){p.kn=this.P.slice();p.knT=this.t;const w=p.why;super.alarm(p,quiet);this.sim.near(p.p[0],p.p[2],16,q=>{if(q.k.guard&&q.gs==='chase'){q.kn=this.P.slice();q.knT=this.t}});if(w==='curfew')this.heat=Math.max(this.heat,.6)}
- chase(p,dt){const P=this.P,ago=this.know(p),K=p.kn||P,d=dst(p.p,P),dy=P[1]-p.p[1];
+ chase(p,dt){const P=this.P,ago=this.know(p),K=p.kn||p.sp0||this.last||p.p,d=dst(p.p,P),dy=P[1]-p.p[1];
   if(p.post?.high){p.want=0;p.face=ang(p.p,K);if(p.id==='xbow'&&p.vis>0&&d<36)this.engage(p);else if(ago>6)this.toSearch(p,K,8);return}
   if(ago>4.5||ago>1.2&&dst(p.p,K)<1.6&&ab(K[1]-p.p[1])<2){p.gs='search';this.toSearch(p,K,R(16,26)+this.heat*3);return}
   if(p.id==='xbow'?d<24&&p.vis>0&&d>3:d<6.5&&ab(dy)<1.8&&p.vis>0){this.engage(p);return}
@@ -38,7 +38,7 @@ export class Guards extends Combat{
   p.busy=null;this.sim.walk(p,dt,p.id==='brute'?4.3:p.id==='captain'?5.5:5.1)}
  // ---- up a wall, over the tiles, and down again when it's no use
  wayUp(p,K){if(p.wuT>this.t)return false;p.wuT=this.t+2.5;let b=null,bs=1e9;for(let i=0;i<16;i++){const a=i*TAU/16;for(const r of[1.2,2.2,3.4,5]){const x=p.p[0]+S(a)*r,z=p.p[2]+C(a)*r,g=this.ph.floor(x,p.p[1]+13,z,0,11.2,'cloth thin awn beam');if(!g||g.k==='ground'||g.n[1]<.55||g.y<p.p[1]+2.0||g.y>p.p[1]+12)continue;const bx=x-S(a)*1.0,bz=z-C(a)*1.0,y=this.sim.nav.at(bx,bz);if(y===null)continue;const top=this.ph.ray(bx,y+1.6,bz,0,1,0,Math.max(.1,g.y-y-1.2),'cloth thin beam');if(top)continue;const s=r+hy(K[0]-x,K[2]-z)*.5+ab(g.y-K[1])*.4;if(s<bs){bs=s;b={x:bx,z:bz,y,tx:x+S(a)*.35,tz:z+C(a)*.35,ty:g.y,a}}}}if(!b)return false;p.wu=b;this.sim.go(p,b.x,b.z);p.busy=null;return true}
- roof(p,dt){const P=this.P,ago=this.know(p),K=p.kn||P,w=p.wu;
+ roof(p,dt){const P=this.P,ago=this.know(p),K=p.kn||p.sp0||p.p,w=p.wu;
   if(p.rs==='to'){if(this.sim.walk(p,dt,5)||hy(w.x-p.p[0],w.z-p.p[2])<.5){p.rs='up';p.cs='rclimb';p.ct=0;p.p[0]=w.x;p.p[2]=w.z;p.yaw=w.a;p.want=0;p.sp=0;this.anim(p,'Climb_Up',{r:1.5});if(p.cool<0){p.cool=6;this.say(p,'g_up')}}else if(p.stuck>1||ago>5){p.rs=null}return}
   // on top
   if(p.rs==='on'){p.rf=1;const d=dst(p.p,P);if(d<5.5&&ab(P[1]-p.p[1])<1.8&&p.vis>0){p.rsE=1;this.engage(p);return}p.r0=p.r0||p.p.slice();const far=hy(K[0]-p.p[0],K[2]-p.p[2]);if(ago>5||far>40||dst(p.p,p.r0)>95||p.rstk>2.2){p.rs='off';p.rstk=0;p.wd=null;p.busy=null;this.say(p,'g_lost',{loud:1});p.cool=8;p.ldT=1.8;this.anim(p,pick(['Idle_No','Idle_LookAround','Idle_Tired']));return}this.tiles(p,K,dt,5.0);return}

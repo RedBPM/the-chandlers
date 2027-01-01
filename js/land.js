@@ -29,3 +29,5 @@ const cellOf=(x,z)=>(Math.floor(x/16)+100)*1000+Math.floor(z/16)+100;
 export const DUG=[],DG=new Map();export function digAdd(h){DUG.push(h);const r=hy(h.w,h.d);for(let i=Math.floor((h.x-r)/16);i<=Math.floor((h.x+r)/16);i++)for(let j=Math.floor((h.z-r)/16);j<=Math.floor((h.z+r)/16);j++){const k=(i+100)*1000+j+100;(DG.get(k)||DG.set(k,[]).get(k)).push(h)}}
 export const dug=(x,z)=>{const L=DG.get(cellOf(x,z));if(L)for(const h of L){const a=x-h.x,b=z-h.z;if(Math.abs(a*h.c-b*h.s)<h.w&&Math.abs(a*h.s+b*h.c)<h.d)return h}return null};
 export const HOLES=[];export const hole=(x,z)=>{for(const h of HOLES)if(Math.abs(x-h.x)<h.r&&Math.abs(z-h.z)<h.r)return h;return null};
+// the climbing yard stands on a flat field with low hills round it
+export function flatten(x0,z0,h=6){ready=true;hilled=false;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=i*G-HALF,z=j*G-HALF,d=hy(x-x0,z-z0);HT[j*N+i]=h+ss(70,260,d)*(4+fbm(x*.012+3,z*.012)*26)}}

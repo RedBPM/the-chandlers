@@ -36,6 +36,8 @@ export class Skel{constructor(){this.P=Array.from({length:NB},()=>[0,0,0]);this.
 const lq=(q,o)=>{if(q[3]<0)q=[-q[0],-q[1],-q[2],-q[3]];const s=Math.hypot(q[0],q[1],q[2]),k=s>1e-6?2*Math.atan2(s,q[3])/s:2;o[0]=q[0]*k;o[1]=q[1]*k;o[2]=q[2]*k;return o};
 export class Settle{constructor(){this.on=false;this.x=new Float32Array(NB*3+3);this.v=new Float32Array(NB*3+3);this.R=null;this.w=new Float32Array(NB*3+3);this.O=null;this.ov=new Float32Array(NB*3+3);this.pose=pose();this.caught=0}
  reset(){this.R=null}
+ // hands and feet are pinned to something real just now: leave them be, but remember where everything was for when they let go
+ sync(sk,dt){const L=[],P0=sk.P[0].slice(),d=[0,0,0],id=1/Math.max(dt,.004);for(let j=0;j<NB;j++){const a=PAR[j];L.push(a<0?sk.Q[0].slice():qm(qi(sk.Q[a]),sk.Q[j]))}if(this.O)for(let j=0;j<NB;j++){lq(qm(L[j],qi(this.O[j])),d);for(let c=0;c<3;c++)this.ov[j*3+c]=this.w[j*3+c]=cl(d[c]*id,-9,9)}if(this.Op)for(let c=0;c<3;c++)this.ov[NB*3+c]=this.w[NB*3+c]=cl((P0[c]-this.Op[c])*id,-7,7);this.R=L;this.Rp=P0;this.O=L.map(q=>q.slice());this.Op=P0.slice();this.x.fill(0);this.v.fill(0)}
  run(sk,dt,k=15){if(dt<=0)return;const L=[],P0=sk.P[0].slice();for(let j=0;j<NB;j++){const a=PAR[j];L.push(a<0?sk.Q[0].slice():qm(qi(sk.Q[a]),sk.Q[j]))}
   if(!this.R||Math.hypot(P0[0]-this.Rp[0],P0[1]-this.Rp[1],P0[2]-this.Rp[2])>1.6){this.R=L;this.Rp=P0;this.O=L.map(q=>q.slice());this.Op=P0.slice();this.x.fill(0);this.v.fill(0);this.w.fill(0);this.ov.fill(0);return}
   const e=Math.exp(-k*dt),X=this.x,V=this.v,d=[0,0,0],id=1/dt,out=this.pose;let any=false;for(let j=0;j<NB;j++){const n=j*3;lq(qm(L[j],qi(this.R[j])),d);const wx=d[0]*id,wy=d[1]*id,wz=d[2]*id,dw=Math.hypot(wx-this.w[n],wy-this.w[n+1],wz-this.w[n+2]);

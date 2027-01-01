@@ -7,7 +7,7 @@ export const COMMON=`
 #define LPN 3
 #define LSL 16.
 #endif
-uniform vec3 sunD,sunC,skyC,skyH,gndC,fogC,fogS;uniform float night,time,shOn,lampK,fogD;uniform vec3 eye;
+uniform vec3 sunD,sunC,skyC,skyH,gndC,fogC,fogS;uniform float night,lit,time,shOn,lampK,fogD;uniform vec3 eye;
 uniform sampler2DShadow sh0,sh1;uniform mat4 sm0,sm1;uniform vec4 shI;uniform sampler2D gmap,lmap;uniform float wsz;
 uniform vec4 pl[8];uniform vec3 plc[8];uniform float mistK,homes,fires,under;
 uniform highp sampler2DArray mats;uniform sampler2D lampT,polT;uniform highp usampler2D cellT;uniform sampler2DShadow latl;uniform vec4 capA,capB,capC;uniform float wet,relK,nLamp;uniform vec4 rba[8],rbb[8];
@@ -57,7 +57,7 @@ vec3 lampLight(vec3 P,vec3 N,vec3 G,vec3 c,float self){vec3 o=vec3(0);if(lampK<.
  return o*lampK;}
 // is the lamp this flame belongs to alight?
 uniform vec4 dous[12];
-float litAt(vec3 P,float h){if(night<.02+.30*h)return 0.;ivec2 cl=ivec2(floor((P.xz+${HALF}.)/4.));if(cl.x<0||cl.y<0||cl.x>${SZ/4-1}||cl.y>${SZ/4-1})return 1.;uvec4 A=texelFetch(cellT,ivec2(cl.x*2,cl.y),0),B=texelFetch(cellT,ivec2(cl.x*2+1,cl.y),0);for(int i=0;i<8;i++){uint u=i<4?A[i]:B[i-4];if(u>60000u)break;vec3 a=texelFetch(lampT,ivec2(int(u),0),0).xyz;if(distance(a,P)<.42){vec3 b=texelFetch(lampT,ivec2(int(u),1),0).rgb;return step(.01,b.r+b.g);}}return 1.;}
+float litAt(vec3 P,float h){if(lit<.02+.30*h)return 0.;ivec2 cl=ivec2(floor((P.xz+${HALF}.)/4.));if(cl.x<0||cl.y<0||cl.x>${SZ/4-1}||cl.y>${SZ/4-1})return 1.;uvec4 A=texelFetch(cellT,ivec2(cl.x*2,cl.y),0),B=texelFetch(cellT,ivec2(cl.x*2+1,cl.y),0);for(int i=0;i<8;i++){uint u=i<4?A[i]:B[i-4];if(u>60000u)break;vec3 a=texelFetch(lampT,ivec2(int(u),0),0).xyz;if(distance(a,P)<.42){vec3 b=texelFetch(lampT,ivec2(int(u),1),0).rgb;return step(.01,b.r+b.g);}}return 1.;}
 vec3 light(vec3 P,vec3 N,vec3 c,float emi,float thr){vec3 GN=dot(rT[2],rT[2])>.5?rT[2]:N;
  vec2 g=(P.xz+N.xz*.9)/wsz+.5;vec4 G=texture(gmap,g);float gh=G.r,ht=max(P.y-gh,0.);
  float rel=clamp(ht/max(G.b,3.),0.,1.);float vis=mix(.16+.84*G.g,1.,rel*rel*.85+.15*rel);
@@ -113,8 +113,8 @@ vec3 pat(vec3 p,vec3 n,vec3 VV,vec3 H,float m,vec3 c,float sd,vec3 P,vec4 Q,out 
   if(sd<.002){vec2 w=vec2(sin(P.x*5.+time*1.1+sin(P.z*3.+time*.7)*1.4),sin(P.z*6.-time*.9+sin(P.x*4.-time*.5)*1.3));w+=.5*vec2(sin(P.x*17.+P.z*9.+time*2.3),sin(P.z*15.-P.x*7.-time*1.9));bn=normalize(n+vec3(w.x,0.,w.y)*.045);c*=.9+.12*w.x*w.y;gl=.55;gSpec=1.;gRough=.16;}else{c=mix(vec3(.050,.066,.080),vec3(.115,.150,.170),pn);gl=1.-ld*nr*.8;float fl=.86+.14*sin(time*1.3+sd*90.);float lo=smoothstep(-1.1,.6,-(p.y-floor(p.y)))*0.+1.;emi=0.;vec3 wm=vec3(1.,.47,.15)*(.55+.75*pn*nr+.35*(1.-nr))*lo;c=mix(c,wm,min(1.,night*on));emi=night*on*1.15*fl;c=mix(c,vec3(.030,.028,.026),ld*nr);emi*=1.-ld*nr;vec2 tl=(vec2(pn,pn2)-.5)*.10;bn=normalize(n+(T1*tl.x+T2*tl.y)*nr);if(inn){c=(sd>.9945?mix(pn>.72?c0.gbr:pn>.5?c0.brg:c0,vec3(.55,.5,.34),step(.93,pn2)*.8)*(1.6+2.2*pn2)+.012:vec3(.7,.82,.95))*(.75+.35*pn)*(1.-ld*nr*.9);c*=mix(vec3(1.),vec3(.09,.12,.19),night);emi=mix(1.05,.34,night);gl*=.2;}}
  }else if(m>7.5&&m<8.5){c*=.75+.4*h12(floor(u/.03)+sd*9.);gl=.35;gSpec=.5;gRough=.45;
  }else if(m>8.5&&m<9.5){c*=.42+1.15*t.g;
- }else if(m>9.5&&m<10.5){if(sd<.3){gSpec=.30;gRough=.42;emi=sd>.23?mix(.55,1.0,night):sd>.12?mix(.10,.26,night):0.;c*=.97+.05*h12(floor(u/.004)+sd*9.);}
-  else{if(sd<.93&&dous[0].y>-900.){for(int i=0;i<12;i++)if(distance(dous[i].xyz,P)<.85)discard;}if(sd>.93){float ld=length(P-eye);if(litAt(P,h12(floor(P.xz*.5)))<.5)discard;if(sd>.985&&ld<9.+3.*h12(gl_FragCoord.xy))discard;}emi=mix(1.1,3.4,night)*(.86+.14*sin(time*9.+sd*80.)*sin(time*5.3+sd*31.));if(sd>.985)emi*=.75;}}
+ }else if(m>9.5&&m<10.5){if(sd<.3){gSpec=.30;gRough=.42;emi=sd>.23?mix(.55,1.0,lit):sd>.12?mix(.10,.26,lit):0.;c*=.97+.05*h12(floor(u/.004)+sd*9.);}
+  else{if(sd<.93&&dous[0].y>-900.){for(int i=0;i<12;i++)if(distance(dous[i].xyz,P)<.85)discard;}if(sd>.93){float ld=length(P-eye);if(litAt(P,h12(floor(P.xz*.5)))<.5)discard;if(sd>.985&&ld<9.+3.*h12(gl_FragCoord.xy))discard;}emi=mix(1.1,4.6,lit)*(.86+.14*sin(time*9.+sd*80.)*sin(time*5.3+sd*31.));if(sd>.985)emi*=.75;}}
  return c;}
 `;
 export const BOX_VS=`${HEAD}
@@ -272,7 +272,7 @@ void main(){vec3 c=texture(t,uv).rgb;
 export const GLOW_VS=`${HEAD}
 in vec3 position;in vec4 gP;in vec3 gC;uniform mat4 projectionMatrix,viewMatrix;uniform vec3 eye;uniform float time;out vec2 u;out vec3 c;out float dist;void main(){u=position.xy;vec4 v=viewMatrix*vec4(gP.xyz,1.);dist=-v.z;float fl=.90+.10*sin(time*7.+gP.x*5.)*sin(time*4.3+gP.z*3.);v.xy+=position.xy*gP.w*fl;v.z+=.35;c=gC*fl;gl_Position=projectionMatrix*v;}`;
 export const GLOW_FS=`${HEAD}
-in vec2 u;in vec3 c;in float dist;layout(location=0) out vec4 o;uniform float night;void main(){float r=length(u);if(r>1.)discard;float a=pow(1.-r,2.6)*.30+pow(1.-r,9.)*.5;o=vec4(c*a*night*smoothstep(170.,60.,dist)*mix(.10,1.,smoothstep(3.,14.,dist)),1.);}`;
+in vec2 u;in vec3 c;in float dist;layout(location=0) out vec4 o;uniform float lit;void main(){float r=length(u);if(r>1.)discard;float a=pow(1.-r,2.6)*.34+pow(1.-r,9.)*.75;o=vec4(c*a*lit*smoothstep(170.,60.,dist)*mix(.13,1.,smoothstep(2.,12.,dist)),1.);}`;
 
 // thin glass: mostly clear, catching the sky at a slant and the flame behind it
 export const PANE_VS=`${HEAD}
@@ -280,7 +280,29 @@ uniform mat4 viewMatrix,projectionMatrix;in vec3 position;in vec4 gA;in vec2 gB;
 void main(){float s=sin(gA.w),c=cos(gA.w);vec2 u=position.xy*gB;vec3 w=gA.xyz+vec3(c*u.x,u.y,-s*u.x);vP=w;vN=vec3(s,0.,c);vU=u;vH=gB.y;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
 export const PANE_FS=`${HEAD}${COMMON}
 in vec3 vP,vN;in vec2 vU;in float vH;out vec4 o;
-void main(){vec3 v=normalize(vP-eye);float d=length(vP-eye);if(d>26.)discard;float nv=abs(dot(v,vN)),fr=.05+.95*pow(1.-nv,4.);float lit=litAt(vP,h12(floor(vP.xz*.5)));vec3 r=reflect(v,vN);vec3 sky=mix(skyH,skyC,clamp(r.y*.8+.3,0.,1.));
+void main(){vec3 v=normalize(vP-eye);float d=length(vP-eye);if(d>26.)discard;float nv=abs(dot(v,vN)),fr=.05+.95*pow(1.-nv,4.);float lt=litAt(vP,h12(floor(vP.xz*.5)));vec3 r=reflect(v,vN);vec3 sky=mix(skyH,skyC,clamp(r.y*.8+.3,0.,1.));
  float sm=n12(vU*42.+vP.xz*3.)*.6+n12(vU*150.)*.4,ed=smoothstep(.5,1.,abs(vU.y)/vH);vec3 c=sky*fr*.9+sky*.035*(.4+sm);float a=.03+.06*sm*sm+.45*fr+.10*ed;c+=vec3(.040,.055,.048)*(1.-night);
- c+=lit*lampK*vec3(1.,.50,.17)*(.006+.020*sm*sm+.03*ed)*(.9+.1*sin(time*9.+vP.x*7.));float st=smoothstep(.010,.0,abs(vU.x*.7+vU.y*.5-.020))*.5+smoothstep(.004,.0,abs(vU.x*.7+vU.y*.5-.042))*.5;c+=sky*st*.22;
+ float fk=.9+.1*sin(time*9.+vP.x*7.),hot=exp(-dot(vU-vec2(0.,-.02),vU-vec2(0.,-.02))*90.);c+=lt*lampK*vec3(1.,.52,.17)*(.075+.05*sm*sm+.06*ed+.16*hot)*fk*mix(1.,.62,night);a=mix(a,max(a,.34+.3*hot),lt);float st=smoothstep(.010,.0,abs(vU.x*.7+vU.y*.5-.020))*.5+smoothstep(.004,.0,abs(vU.x*.7+vU.y*.5-.042))*.5;c+=sky*st*.22;
  float k=1.-smoothstep(18.,26.,d);o=vec4(c*k,min(a,.8)*k);}`;
+
+// still water in a stone basin, with rings running out from where more of it is falling in
+export const POOL_VS=`${HEAD}
+uniform mat4 viewMatrix,projectionMatrix;in vec3 position;in vec4 gA;in vec2 gB;out vec3 vP;out vec2 vU;out vec3 vR;void main(){vec3 w=gA.xyz+vec3(position.x*gA.w,0.,position.z*gA.w);vP=w;vU=w.xz-gA.xz;vR=vec3(gA.w,gB);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
+export const POOL_FS=`${HEAD}${COMMON}
+in vec3 vP;in vec2 vU;in vec3 vR;out vec4 o;
+float ring(vec2 p,float r0){float d=length(p)-r0,a=abs(d);return sin(a*34.-time*8.5+n12(p*3.)*2.)*exp(-a*2.1)+.55*sin(a*61.-time*13.)*exp(-a*4.5);}
+float hh(vec2 p){return ring(p,vR.y)*.5+(n12(p*3.2+time*vec2(.5,.3))+n12(p*7.1-time*vec2(.6,.8))*.5-.75)*.55;}
+void main(){float dE=length(vP-eye),n1=1.-smoothstep(14.,38.,dE);vec2 u=floor(vU/.028)*.028;float h0=hh(u),hx=hh(u+vec2(.03,0)),hz=hh(u+vec2(0,.03));vec3 N=normalize(vec3((h0-hx)*.62*n1,1.,(h0-hz)*.62*n1)),e=normalize(vP-eye),r=reflect(e,N);r.y=max(abs(r.y),.02);
+ float fr=.04+.96*pow(1.-max(dot(-e,N),0.),3.6),sh=shad(vP,vec3(0,1,0));vec3 am=mix(skyH,skyC,.6),day=am*.7+sunC*.26*max(sunD.y,0.)*sh;
+ float rr=length(u)/vR.x;vec3 c=mix(vec3(.060,.150,.140),vec3(.100,.170,.120),smoothstep(.6,1.,rr))*day*1.5;float ca=pow(1.-abs(n12(u*5.+N.xz*1.5+time*.25)*2.-1.),7.);c+=vec3(.5,.6,.45)*day*ca*.16*n1;
+ vec3 sky=mix(mix(fogC,skyH,.35),skyC*1.05,smoothstep(.02,.6,r.y));c=mix(c,sky,fr*.85);float sp=max(dot(r,sunD),0.);c+=sunC*(pow(sp,260.)*5.+pow(sp,40.)*.14)*sh;
+ // froth where it lands, and a pale line along the stone
+ float f=exp(-abs(length(u)-vR.y)*13.)*vR.z;f=max(f,smoothstep(.965,.99,rr)*.45);f=smoothstep(.34,.80,f*(.45+.9*n12(u*19.+vec2(time*2.3,-time*3.1))));c=mix(c,vec3(.80,.86,.84)*(day*1.1+.02),f*.8);
+ vec3 lm=texture(lmap,vP.xz/wsz+.5).rgb;c+=lm*lm*lampK*(.06+.5*smoothstep(.10,.55,h0))*.8;
+ float a=clamp(.62+fr*.4+f,0.,1.);o=vec4(fog(c,vP)*a,a);}`;
+// water on its way down: thin ropes of it that stretch and break as they fall
+export const FALL_VS=`${HEAD}
+uniform mat4 viewMatrix,projectionMatrix;uniform vec3 eye;uniform float time;in vec3 position;in vec4 gA;in vec4 gB;out vec3 vP;out vec3 vU;
+void main(){float t=position.y*gB.z,w=gB.w*mix(1.,.55,position.y)*(1.+.25*sin(time*6.+gA.w*9.+position.y*5.));vec2 d=vec2(sin(gA.w),cos(gA.w));float v=gB.x+.05*sin(time*2.1+gA.w*17.);vec3 p=gA.xyz+vec3(d.x*v*t,gB.y*t-4.9*t*t,d.y*v*t);vec3 T=normalize(vec3(d.x*v,gB.y-9.8*t,d.y*v)),s=normalize(cross(T,eye-p));p+=s*position.x*w;vP=p;vU=vec3(position.x,position.y,gA.w);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
+export const FALL_FS=`${HEAD}${COMMON}
+in vec3 vP,vU;out vec4 o;void main(){float d=length(vP-eye);if(d>70.)discard;float y=vU.y*vU.y*1.5+vU.y*.5;float n=n12(vec2(vU.x*2.2+vU.z*31.,y*9.-time*7.))*.6+n12(vec2(vU.x*4.+vU.z*11.,y*21.-time*14.))*.4;float a=smoothstep(mix(.10,.44,vU.y),mix(.42,.70,vU.y),n)*(1.-pow(abs(vU.x),3.));vec3 day=mix(skyH,skyC,.5)*.75+sunC*.30*mix(.35,1.,shad(vP,vec3(0,1,0)));vec3 c=mix(vec3(.42,.56,.58),vec3(.95,1.,1.),n*n*1.3)*day;vec3 lm=texture(lmap,vP.xz/wsz+.5).rgb;c+=lm*lm*lampK*.22;float k=a*.78*(1.-smoothstep(50.,70.,d));o=vec4(fog(c,vP)*k,k);}`;

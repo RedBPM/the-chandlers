@@ -12,7 +12,7 @@ P_.roster=function(){roster0.call(this);const r=rng(3131),W=this.W,Y=W.Y,T=['man
  for(let i=0;i<10;i++){const c=spot(1.2);if(c)this.post(...c,0,r.p(['boy','girl']),'play',8.5,20.2,{cx:c[0],cz:c[1]})}
  for(let i=0;i<2;i++){const c=spot(1.6);if(c)this.post(...c,r.r(0,6),r.p(['wom2','wom3','man5']),'sweep',7,20.5)}
  // the rooftops
- for(const s of Y.roofSpots||[]){if(!r.c(.55))continue;const k=s.k,id=k==='work'?r.p(['man4','docker','man2']):k==='wash'?r.p(['wom1','wom2','wom3','wom4']):k==='birds'?r.p(['man5','boy','man3']):r.p(['man1','man3','wom4','man5','wom2']);this.post(s.p[0],s.p[2],s.y,id,'roof',7+r()*2,k==='watch'||k==='sit'?21:18.5+r(),{high:s.p[1],job:k,stand:1})}};
+ for(const s of Y.roofSpots||[]){if(!r.c(.55))continue;{const q=this.stood(s.p,.8);if(!q)continue;s.p=q}const k=s.k,id=k==='work'?r.p(['man4','docker','man2']):k==='wash'?r.p(['wom1','wom2','wom3','wom4']):k==='birds'?r.p(['man5','boy','man3']):r.p(['man1','man3','wom4','man5','wom2']);this.post(s.p[0],s.p[2],s.y,id,'roof',7+r()*2,k==='watch'||k==='sit'?21:18.5+r(),{high:s.p[1],job:k,stand:1})}};
 // nobody up there runs off the edge in a fright
 const scare0=P_.scare;P_.scare=function(p,pos,k){if(p.role==='roof'){p.panic=5;p.cower=true;p.t=1;p.ik=null;return}scare0.call(this,p,pos,k)};
 const happen0=P_.happen;P_.happen=function(k,pos,r,o){if(k==='coin'){const L=this.L.filter(p=>p.role==='roof'&&p.q.length);happen0.call(this,k,pos,r,o);for(const p of this.L)if(p.role==='roof'&&!L.includes(p))p.q=[];return}happen0.call(this,k,pos,r,o)};

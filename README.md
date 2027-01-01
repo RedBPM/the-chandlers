@@ -8,6 +8,8 @@ A single-player story game in the browser: a medieval city called Vellamar to wa
 
 It needs a computer with a mouse and keyboard, or a controller. A decent graphics card helps. There is nothing to install, and your progress is saved in your own browser.
 
+**The climbing yard: https://redbpm.github.io/the-chandlers/yard/** has one of every kind of building close together, with slow motion, freeze and look round, and a key that shows the anchor points.
+
 ## Controls
 
 | Key | What it does |
@@ -26,7 +28,7 @@ Every key can be changed in the menu.
 
 ## Version
 
-v8.0 - The Old City: new roofs and skyline, a packed market, a proper lamp round, new climbing moves, and every scene filmed again.
+v9.0 - Every Handhold: climbing rebuilt on proper anchor points with new movement, a climbing yard to try it in, lamps that light the street, a new market fountain and clock tower, finished tops on every stone tower, and people who let you walk away.
 
 ## How it is made
 
