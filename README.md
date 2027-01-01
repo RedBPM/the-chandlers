@@ -26,7 +26,7 @@ Every key can be changed in the menu.
 
 ## Version
 
-v7.0 - Chapter One: ten missions, then the city is yours.
+v8.0 - The Old City: new roofs and skyline, a packed market, a proper lamp round, new climbing moves, and every scene filmed again.
 
 ## How it is made
 

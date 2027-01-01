@@ -102,7 +102,7 @@ vec3 pat(vec3 p,vec3 n,vec3 VV,vec3 H,float m,vec3 c,float sd,vec3 P,vec4 Q,out 
  else if(lay==1||lay==2){c*=.42+1.08*t.g;c=mix(c,c*vec3(1.10,.96,.80),(t.b-.5)*.7);}
  else if(lay==5){c*=.40+1.15*t.g;}
  else if(lay==4){c*=.42+1.05*t.g;}
- else if(lay==7){c*=m<2.5&&m>1.5?.86+.30*h12(vec2(sd*911.,sd*37.))-.16+.36*t.g:.80+.36*t.g;}
+ else if(lay==7){c*=m<2.5&&m>1.5?.78+.15*h12(vec2(sd*911.,sd*37.))+.34*t.g:.80+.36*t.g;}
  // years of weather: damp creeping up from the street, soot and rain running down
  if((lay==0||lay==1||lay==2)&&a.y<.6){float dn=n12(u*vec2(1.7,.9)+sd*9.),sk=n12(vec2(u.x*3.1+sd*31.,u.y*.33));float da=smoothstep(1.35,.05,up-dn*.9);c=mix(c,c*vec3(.50,.54,.42),da*.80);c*=1.-.34*smoothstep(.52,.86,sk);vec2 uq=floor(u/TX+.5)*TX;float ms=smoothstep(.62,.70,n12(uq*1.9+sd*77.)*.72+n12(uq*7.3+sd*31.)*.30+(n12(uq*23.)-.5)*.22+(1.-hh)*.20-min(up*.13,.55));c=mix(c,vec3(.115,.150,.052)*(.7+.6*t.a),ms*.75);gSpec=da*wet*.35;gRough=.62;}
  if((lay==4||lay==7&&m>2.5&&m<4.5)&&ay){gSpec=wet*.8;gRough=mix(.62,.34,wet);c*=1.-.25*wet;}
@@ -140,8 +140,8 @@ void main(){vec3 h=iH.xyz*32.;float m=floor(iH.w*65535./16.+.01);vec4 q=m>12.5?v
 vec3 s=vec3(e.x<0.?-1.:1.,e.y<0.?-1.:1.,e.z<0.?-1.:1.);
 
  vec3 n=axis<.5?vec3(1,0,0):axis<1.5?vec3(0,1,0):vec3(0,0,1);vec3 iB=iO;
- if(m>12.5){vec4 k=iQ;float v=.028+.075*k.x,a=fract(time*v+iC.a),e=time-a/v,gu=.55+.45*sin(time*.21+iP.x*.013)*sin(time*.47+iP.z*.02);float ri=m>13.5?a*(.8+3.*k.y):a*(2.4+10.5*k.y),dr=a*(.4+a)*(.5+5.*k.z)*gu*(m>13.5?.3:1.);iB+=vec3(dr+sin(a*8.+iP.x+time*.3)*.28*a,ri,dr*.55+cos(a*6.+iP.z)*.25*a);
-  float pf=mix(1.,smoothstep(-.1,.5,sin(e*(.7+k.x*1.6)+iP.x*3.)),k.w);h*=(m>13.5?1.:.74)*(.42+a*(1.+k.y))*smoothstep(0.,.06,a)*smoothstep(1.,.55,a)*pf*(m>13.5?1.:step(fract(iP.x*.317+iP.z*.171),fires));float w=iC.a*40.;q=vec4(0.,sin(w),0.,cos(w));}
+ if(m>12.5){vec4 k=iQ;float v=.028+.075*k.x,a=fract(time*v+iC.a),e=time-a/v,gu=.55+.45*sin(time*.21+iP.x*.013)*sin(time*.47+iP.z*.02);float ri=m>13.5?a*(.8+3.*k.y):a*(1.5+10.5*k.y),dr=a*(.3+a)*(.4+3.6*k.z)*gu*(m>13.5?.3:1.);iB+=vec3(dr+sin(a*8.+iP.x+time*.3)*.28*a,ri,dr*.55+cos(a*6.+iP.z)*.25*a);
+  float pf=mix(1.,smoothstep(-.1,.5,sin(e*(.7+k.x*1.6)+iP.x*3.)),k.w);h*=(m>13.5?1.:.74)*(.42+a*(1.+k.y))*smoothstep(0.,.06,a)*smoothstep(1.,.55,a)*pf;float w=iC.a*40.;q=vec4(0.,sin(w),0.,cos(w));}
  else if(m>11.5)iB.x=mod(iP.x+time*1.1+900.,1800.)-900.;
  #ifdef DEPTH
  if(m>9.5&&m<10.5&&iC.a>.3)h*=0.;
@@ -196,7 +196,7 @@ void main(){for(int i=0;i<24;i++)if(hol[i].z>0.){vec2 q=vP.xz-hol[i].xy;vec2 w=v
  vec2 j=vec2(n12(w*1.7)-.5,n12(w*1.7+40.)-.5)*1.3+(vec2(h,h2)-.5)*.35;float t=ty(w+j);vec2 rm=texture(rmap,u/wsz+.5).rg;float mid=1.-rm.r; // 1 in the middle of a street
  vec3 N=normalize(vN),c,VV=normalize(eye-vP);float big=n12(u*.13),md=n12(u*.7+9.),fine=n12(u*2.6+31.);vec4 tx=vec4(.7,.5,.5,.5);vec3 nt=vec3(0,0,1);rT=mat3(vec3(1,0,0),vec3(0,0,1),N);vec3 Vt=vec3(VV.x,VV.z,max(VV.y,.02));float pud=0.;
  if(t<.5){ // grass
-  c=mix(vec3(.115,.175,.040),vec3(.215,.235,.062),big*.6+md*.5);c*=mix(1.,.72+.55*h,.35+.65*near);c=mix(c,vec3(.24,.18,.09),smoothstep(.72,.9,md)*.5);vec2 g=floor(u/.03);float nb=1.-smoothstep(.01,.04,px);c*=mix(1.,.62+.76*h12(g),nb);nt=normalize(vec3((vec2(h12(g),h12(g+9.))-.5)*.7*nb,1.));
+  c=mix(vec3(.112,.140,.050),vec3(.188,.192,.078),big*.6+md*.5);c*=mix(1.,.72+.55*h,.35+.65*near);c=mix(c,vec3(.24,.18,.09),smoothstep(.72,.9,md)*.5);vec2 g=floor(u/.03);float nb=1.-smoothstep(.01,.04,px);c*=mix(1.,.62+.76*h12(g),nb);nt=normalize(vec3((vec2(h12(g),h12(g+9.))-.5)*.7*nb,1.));
  }else if(t<1.5||t>3.5&&t<4.5){ // cobbles and flagstones
   bool fl=t>3.5;vec2 b=u;if(!fl)b=u+vec2(sin(u.y*.13)*.9+sin(u.y*.31+2.)*.3,sin(u.x*.11+1.)*.9+sin(u.x*.29)*.3);
   vec2 sag=vec2(n12(u*.55)-.5,n12(u*.55+17.)-.5);relief(fl?4:3,b,Vt,fl?.040:.055,px,dx,dy,tx,nt);nt=normalize(nt+vec3(sag*.16,0.));

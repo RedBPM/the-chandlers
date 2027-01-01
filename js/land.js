@@ -17,7 +17,10 @@ export const riverD=(x,z)=>x<90||x>220?90:lineD(RIVER,x,z);
 export const base=z=>1.6+cl((226-z)/620)*7;
 function rawH(x,z){if(z>QZ-.6)return -4.5;if(riverD(x,z)<RW)return -1.7;let h=base(z);if(inPoly(topP,x,z))return TOP;if(inPoly(midP,x,z))return MID;if(inPoly(rockP,x,z))return ROCK;const o=inside(x,z)?0:lineD(WALL,x,z);if(o>10){const k=ss(10,90,o),rv=ss(14,60,riverD(x,z)),fl=1-ss(6,16,Math.abs(x+20))*1;const road=z<-350?ss(8,40,Math.abs(x+20)):1;h+=((fbm(x*.013+3,z*.013)-.35)*24*k*k+(fbm(x*.03,z*.03)-.5)*2.5*k)*rv*mix(.25,1,road);if(z>215)h=mix(h,1.6,ss(215,246,z))}return h}
 const HT=new Float32Array(N*N);let ready=false;export const H=HT;
-export function prepH(){if(ready)return;for(let j=0;j<N;j++)for(let i=0;i<N;i++)HT[j*N+i]=rawH(i*G-HALF,j*G-HALF);ready=true}
+// Candle Hill, between the square and the river. It's raised after the streets are laid, so they run where they always did, only up and over
+export const HILL={x:58,z:90,h:4.4,r0:8,r1:46};let hilled=false;export const onHill=(x,z,m=0)=>hy(x-HILL.x,z-HILL.z)<HILL.r1+m;
+export function raiseHill(){if(hilled)return;hilled=true;const{x,z,h,r0,r1}=HILL;for(let j=Math.floor(z-r1+HALF);j<=z+r1+HALF;j++)for(let i=Math.floor(x-r1+HALF);i<=x+r1+HALF;i++){const d=hy(i-HALF-x,j-HALF-z);if(d<r1)HT[j*N+i]+=h*(1-ss(r0,r1,d))}}
+export function prepH(){if(ready){if(hilled){hilled=false;const{x,z,r1}=HILL;for(let j=Math.floor(z-r1+HALF);j<=z+r1+HALF;j++)for(let i=Math.floor(x-r1+HALF);i<=x+r1+HALF;i++)HT[j*N+i]=rawH(i*G-HALF,j*G-HALF)}return}for(let j=0;j<N;j++)for(let i=0;i<N;i++)HT[j*N+i]=rawH(i*G-HALF,j*G-HALF);ready=true}
 export function hgt(x,z){const u=cl((x+HALF)/G,0,N-1.001),v=cl((z+HALF)/G,0,N-1.001),i=u|0,j=v|0,a=u-i,b=v-j,k=j*N+i;const p=HT[k],q=HT[k+1],r=HT[k+N],s=HT[k+N+1];return a+b<1?p+(q-p)*a+(r-p)*b:s+(r-s)*(1-a)+(q-s)*(1-b)}
 // how uneven the ground is under a footprint
 export function flatness(x,z,yaw,w,d,m=0){const c=C(yaw),s=S(yaw);let lo=1e9,hi=-1e9;const nu=Math.ceil((w+2*m)/1.4),nv=Math.ceil((d+2*m)/1.4);for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const u=(i/nu-.5)*(w+2*m),v=(j/nv-.5)*(d+2*m),y=hgt(x+c*u+s*v,z-s*u+c*v);if(y<lo)lo=y;if(y>hi)hi=y}return{lo,hi,r:hi-lo}}
