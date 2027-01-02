@@ -16,7 +16,7 @@ float inRoom(vec3 P){for(int i=0;i<8;i++){vec4 b=rbb[i];if(b.x<=0.)return 0.;vec
 const float TX=.02;
 vec3 gHi=vec3(0);float gRough=.9,gSpec=0.,gAO=1.;
 // the little blocks themselves: where the eye really lands once it has sunk in among them
-float rOn=0.,rH=1.,rDep=0.,rTh=9.;int rL=0;vec2 rU;mat3 rT=mat3(0.);
+float rOn=0.,rH=1.,rDep=0.,rTh=9.,rPr=0.;int rL=0;vec2 rU;mat3 rT=mat3(0.);
 float h12(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float h13(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float n12(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h12(i),h12(i+vec2(1,0)),f.x),mix(h12(i+vec2(0,1)),h12(i+vec2(1,1)),f.x),f.y);}
@@ -27,6 +27,10 @@ float shad(vec3 P,vec3 N){if(shOn<.5)return 1.;float nl=clamp(dot(N,sunD),0.,1.)
  if(m>.40){vec4 b=sm1*vec4(P+N*shI.z*(1.+2.*o),1.);vec3 w=b.xyz*.5+.5;vec2 f=abs(w.xy-.5);if(max(f.x,f.y)<.495){float s=0.;for(int i=0;i<4;i++){float g=float(i)*1.5708+.6;s+=texture(sh1,vec3(w.xy+R*vec2(cos(g),sin(g))*shI.w,w.z-.0012));}r1=s*.25;}}
  return mix(r0,r1,smoothstep(.40,.48,m));}
 float hOf(int l,vec4 t){return l==0?(t.b>rTh?t.g*.55:t.r):t.r;}
+// how far the real stones stand out of the wall, in metres
+const float SA=.145,PLH=.036;
+float hM(int l,vec4 t){return l==2?t.r*SA:l==0?(t.b>rTh?t.g*SA:PLH):l==1?clamp((t.r-.3)*3.,0.,1.)*(rPr>.5&&t.b>.66?.070+.17*(t.b-.66):.010):0.;}
+void seedS(float sd,out int sk){sk=int(sd*255.+.5);rTh=(118.5+float((((sk*73)&255)*100)>>8))/255.;rPr=((sk*29)&255)>127?1.:0.;}
 float hAt(ivec2 c){return hOf(rL,texelFetch(mats,ivec3(c&511,rL),0));}
 void relief(int lay,inout vec2 u,vec3 V,float dep,float px,vec2 dx,vec2 dy,out vec4 tx,out vec3 n){
  rL=lay;rDep=dep;float big=0.;float k=relK*(1.-smoothstep(.55,1.5,px/TX));n=vec3(0,0,1);vec3 sd=vec3(0);vec2 g=u/TX;
@@ -86,19 +90,27 @@ vec3 pat(vec3 p,vec3 n,vec3 VV,vec3 H,float m,vec3 c,float sd,vec3 P,vec4 Q,out 
  if(ay&&n.y<0.&&P.y>.5&&(m<.5||m>2.5&&m<3.5)&&hs.x>1.4&&hs.y>1.4){m=1.;c=vec3(.40,.29,.19);}
  // which way is across, which way is up, which way is out
  vec3 T1=ay?vec3(1,0,0):(ax?vec3(0,0,1):vec3(1,0,0)),T2=ay?vec3(0,0,1):vec3(0,1,0);vec3 Vt=vec3(dot(VV,T1),dot(VV,T2),abs(dot(VV,n)));
- int lay=-1;float dep=0.;bool flip=false;float big=min(hs.x,hs.y);
- if(m<.5){lay=0;dep=.045;rTh=mix(.57,.80,fract(sd*17.31));if(big<.2){rTh=9.;}}
+ int lay=-1,sk;seedS(sd,sk);float dep=0.;bool flip=false;float big=min(hs.x,hs.y);
+ if(m<.5){lay=0;dep=.045;if(big<.2){rTh=9.;}}
  else if(m<1.5){lay=5;dep=big<.12?.010:.022;flip=hs.y>hs.x;}
  else if(m<2.5){lay=7;dep=.012;}
- else if(m<3.5){if(big<.36){lay=7;dep=.022;}else if(fract(sd*29.7)>.42){lay=2;dep=.075;}else{lay=1;dep=.050;}}
+ else if(m<3.5){if(big<.36){lay=7;dep=.022;}else if(((sk*151)&255)>107){lay=2;dep=.075;}else{lay=1;dep=.050;}}
  else if(m<4.5){if(big<.5){lay=7;dep=.022;}else{lay=4;dep=.035;}}
  else if(m>8.5&&m<9.5){lay=5;dep=.05;flip=ay?hs.y>hs.x:true;}
  else if(m>10.5&&m<11.5){if(big>.8){lay=2;dep=.085;}else{lay=7;dep=.03;}}
  vec4 t=vec4(.7,.5,.5,.5);vec3 nt=vec3(0,0,1);float hh=.7;
- if(lay>=0){vec2 w=flip?u.yx:u;vec3 W=flip?Vt.yxz:Vt;w+=floor(vec2(fract(sd*7.7),fract(sd*3.3))*512.)*TX;vec3 A1=flip?T2:T1,A2=flip?T1:T2;rT=mat3(qr(Q,A1),qr(Q,A2),qr(Q,n));relief(lay,w,W,dep,px,flip?dx.yx:dx,flip?dy.yx:dy,t,nt);hh=rH;bn=normalize(A1*nt.x+A2*nt.y+n*nt.z);}
+ if(lay>=0){vec2 w=flip?u.yx:u;vec3 W=flip?Vt.yxz:Vt;w+=vec2(float((sk*197+31)&511),float((sk*89+77)&511))*TX;vec3 A1=flip?T2:T1,A2=flip?T1:T2;rT=mat3(qr(Q,A1),qr(Q,A2),qr(Q,n));
+#ifdef STN
+  // these stones are really there, so nothing has to be pretended: just their colour, their roundness and the dark between them
+  {vec2 g=w/TX;vec4 fx=textureGrad(mats,vec3(g/512.,lay),dx/(TX*512.),dy/(TX*512.));rL=lay;rDep=dep;rU=g;
+   float lv=max(1.,log2(max(px/TX,1.))+.6),e=exp2(lv)*.75,E=e/512.;vec3 q=vec3(g/512.,lay);vec4 a=textureLod(mats,q+vec3(E,0,0),lv),b=textureLod(mats,q-vec3(E,0,0),lv),c2=textureLod(mats,q+vec3(0,E,0),lv),d=textureLod(mats,q-vec3(0,E,0),lv);float ha=hM(lay,a),hb=hM(lay,b),hc=hM(lay,c2),hd=hM(lay,d),am=mix(.35,1.,vA);nt=normalize(vec3(-vec2(ha-hb,hc-hd)*am/(2.*e*TX)*.85,1.));float k=(1.-smoothstep(.55,1.5,px/TX))*smoothstep(.42,.80,nt.z);t=mix(fx,texelFetch(mats,ivec3(ivec2(floor(g))&511,lay),0),k);rH=hOf(lay,t);rOn=k;gAO=clamp(1.-(.25*(ha+hb+hc+hd)-hM(lay,t))/SA*2.2*am-(1.-smoothstep(.0,.045,hM(lay,t)))*.45*vA*float(lay!=0),.22,1.12);}
+#else
+  relief(lay,w,W,dep,px,flip?dx.yx:dx,flip?dy.yx:dy,t,nt);
+#endif
+  hh=rH;bn=normalize(A1*nt.x+A2*nt.y+n*nt.z);}
  else rT=mat3(qr(Q,T1),qr(Q,T2),qr(Q,n));
  vec2 gg=P.xz/wsz+.5;float up=max(P.y-texture(gmap,gg+n.xz*.9/wsz).r,0.);
- if(lay==0){float gone=smoothstep(rTh-.004,rTh+.004,t.b);c*=.74+.52*t.a;c=mix(c,c*vec3(.80,.72,.62),smoothstep(rTh-.10,rTh,t.b)*.55);float br=step(.5,fract(sd*5.1));vec3 un=mix(vec3(.40,.355,.29),vec3(.44,.215,.145),br)*(.45+1.0*t.g);c=mix(c,un,gone);}
+ if(lay==0){float gone=smoothstep(rTh-.004,rTh+.004,t.b);c*=.74+.52*t.a;c=mix(c,c*vec3(.80,.72,.62),smoothstep(rTh-.10,rTh,t.b)*.55);float br=step(.5,fract(sd*5.1));vec3 un=mix(vec3(.40,.355,.29),vec3(.43,.315,.24),br*step(.5,fract(sd*23.)))*(.45+1.0*t.g);c=mix(c,un,gone);}
  else if(lay==1||lay==2){c*=.42+1.08*t.g;c=mix(c,c*vec3(1.10,.96,.80),(t.b-.5)*.7);}
  else if(lay==5){c*=.40+1.15*t.g;}
  else if(lay==4){c*=.42+1.05*t.g;}
@@ -166,6 +178,9 @@ in vec3 vP,vL,vN,vC;flat in float vM,vS;flat in vec4 vQ;flat in vec3 vH;
 #ifdef SPIN
 uniform mat4 spm;
 #endif
+#ifdef STN
+in float vA;
+#endif
 layout(location=0) out vec4 o;
 ${COMMON}
 vec3 qr(vec4 q,vec3 v){vec3 t=2.*cross(q.xyz,v);return v+q.w*t+cross(q.xyz,t);}
@@ -181,6 +196,25 @@ void main(){vec3 bn;float emi,gl;vec3 VV=qr(vec4(-vQ.xyz,vQ.w),normalize(eye-vP)
  vec3 L=light(vP,N,c,emi,leaf*.45);
  if(gl>0.&&vP.y<-2.4&&vP.z<${QZ-2}.){vec3 v=normalize(vP-eye),wn=normalize(N+vec3(sin(vP.x*9.+time*1.3)*.035,0.,cos(vP.z*8.-time)*.035)*step(.8,N.y)),r=reflect(v,wn);for(int i=0;i<8;i++)if(pl[i].w>0.){vec3 D=pl[i].xyz-vP;float q=dot(D,D);L+=plc[i]*pow(max(dot(r,D/sqrt(q)),0.),42.)*gl*.55/(1.+q*.05);}}else if(gl>0.){vec3 v=normalize(vP-eye),r=reflect(v,N);float fr=pow(1.-max(dot(-v,N),0.),4.);L+=mix(skyH,skyC,clamp(r.y,0.,1.))*gl*(.10+.6*fr)*.6+sunC*pow(max(dot(r,sunD),0.),60.)*gl*shad(vP,G);}
  o=vec4(fog(L,vP),1.);}`;
+// a wall close by: the same picture of stones, but now every one of them stands out as far as it looks
+export const STONE_VS=`${HEAD}
+in vec3 position;in vec4 iL,iS,iA,iB,iD,iC;uniform mat4 projectionMatrix,viewMatrix;uniform vec3 eyeV;uniform vec2 rad;uniform highp sampler2DArray mats;invariant gl_Position;
+#ifndef DEPTH
+out vec3 vP,vL,vN,vC;flat out float vM,vS;flat out vec4 vQ;flat out vec3 vH;out float vA;
+#endif
+float rTh=9.,rPr=0.;const float TX=.02,SA=.145,PLH=.036;
+float hM(int l,vec4 t){return l==2?t.r*SA:l==0?(t.b>rTh?t.g*SA:PLH):l==1?clamp((t.r-.3)*3.,0.,1.)*(rPr>.5&&t.b>.66?.070+.17*(t.b-.66):.010):0.;}
+vec3 qr(vec4 q,vec3 v){vec3 t=2.*cross(q.xyz,v);return v+q.w*t+cross(q.xyz,t);}
+void main(){int cd=int(iS.z+.5),lay=int(iS.w+.5),sk=int(iC.a*255.+.5);rTh=(118.5+float((((sk*73)&255)*100)>>8))/255.;rPr=((sk*29)&255)>127?1.:0.;
+ vec4 Q=vec4(0.,sin(iL.w*.5),0.,cos(iL.w*.5));vec3 n=cd==0?vec3(0,0,1):cd==1?vec3(0,0,-1):cd==2?vec3(1,0,0):vec3(-1,0,0),T=cd<2?vec3(1,0,0):vec3(0,0,1);vec2 p=position.xy;
+ vec3 L=iL.xyz+T*p.x*iS.x+vec3(0,p.y*iS.y,0);vec3 W=qr(Q,L);vec3 v=eyeV-W;if(dot(qr(Q,n),v)<-.16){gl_Position=vec4(2.,2.,2.,1.);return;}
+ vec2 g=p*2.;ivec2 c=ivec2(min(floor(g),vec2(1.)));g-=vec2(c);float m[9]=float[9](iA.x,iA.y,iA.z,iA.w,iB.x,iB.y,iB.z,iB.w,iD.x);int i=c.y*3+c.x;float k=mix(mix(m[i],m[i+1],g.x),mix(m[i+3],m[i+4],g.x),g.y);k*=1.-smoothstep(rad.y*.72,rad.y*.98,length(v));
+ vec2 u=vec2(cd<2?L.x:L.z,L.y)+vec2(float((sk*197+31)&511),float((sk*89+77)&511))*TX;float h=hM(lay,textureLod(mats,vec3(u/(TX*512.),lay),rad.x));
+ L+=n*(h*k+.004);W=qr(Q,L);
+#ifndef DEPTH
+ vP=W;vL=L;vN=n;vC=iC.rgb*iC.rgb;vM=lay==0?0.:3.;vS=iC.a;vQ=Q;vH=vec3(2.);vA=k;
+#endif
+ gl_Position=projectionMatrix*viewMatrix*vec4(W,1.);}`;
 export const DEPTH_FS=`${HEAD}
 void main(){}`;
 export const GROUND_VS=`${HEAD}

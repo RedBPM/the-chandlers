@@ -8,7 +8,9 @@ A single-player story game in the browser: a medieval city called Vellamar to wa
 
 It needs a computer with a mouse and keyboard, or a controller. A decent graphics card helps. There is nothing to install, and your progress is saved in your own browser.
 
-**The climbing yard: https://redbpm.github.io/the-chandlers/yard/** has one of every kind of building close together, with slow motion, freeze and look round, and a key that shows the anchor points.
+**The climbing yard: https://redbpm.github.io/the-chandlers/yard/** has one of every kind of building close together, with slow motion, freeze and look round, and a key that shows what can be held.
+
+**The combat yard: https://redbpm.github.io/the-chandlers/arena/** has every weapon, and men in cloth, leather, chainmail and plate to use them on.
 
 ## Controls
 
@@ -20,6 +22,8 @@ It needs a computer with a mouse and keyboard, or a controller. A decent graphic
 | Left click | Cut. Hold for a heavy one |
 | Right click | Hold to block. Tap as the blade flashes to parry |
 | E | Talk, use, climb through a window, put out a light |
+| G | Take hold of a man. Then hit him, throw him, take his weapon, or hide behind him |
+| R | Kick |
 | C | Crouch |
 | Tab | Look at the next man in a fight |
 | M, J, Esc | Map, journal, menu |
@@ -28,7 +32,7 @@ Every key can be changed in the menu.
 
 ## Version
 
-v9.1 - The Parry: parries, steps and rolls really protect you now, the white flash gives you time to answer it, a caught blow bursts gold, and Hob tells you what went wrong.
+v10.0 - Stone and Steel: walls are real stone, and the stones are what you climb. Seven weapons, each with its own way of moving, its own blows and its own sounds. Armour matters. You can get hold of a man, and Hob teaches all of it one thing at a time.
 
 ## How it is made
 

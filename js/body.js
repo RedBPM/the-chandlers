@@ -1,6 +1,6 @@
 // People, carved out of small blocks one limb at a time, so every joint bends cleanly.
 import * as T from 'three';import {REST,NB,B} from './anim.js';import {hex,rng,mix,cl,hy,qm,qa,qi,qv,ss,S as sin} from './util.js';import {HEAD,COMMON} from './shade.js';
-const Vx=.03;export const XB=3,BW=(NB+XB)*3+1;
+const Vx=.03;export const XB=5,BW=(NB+XB)*3+1;
 // one carved piece: shape, where, how big, colour, slot (which dye it takes) ; later pieces paint over earlier ones
 export const E=(b,x,y,z,a,c,d,col,o={})=>({b,k:'e',x,y,z,a,c,d,col,...o}),X=(b,x,y,z,a,c,d,col,o={})=>({b,k:'b',x,y,z,a,c,d,col,...o}),Cp=(b,p,q,r1,r2,col,o={})=>({b,k:'c',p,q,r1,r2,col,x:(p[0]+q[0])/2,y:(p[1]+q[1])/2,z:(p[2]+q[2])/2,...o});
 export const mir=L=>[...L,...L.map(s=>{const m={...s,b:MB[s.b]??s.b,x:-s.x};if(s.p){m.p=[-s.p[0],s.p[1],s.p[2]];m.q=[-s.q[0],s.q[1],s.q[2]]}if(s.f){const f=s.f;m.f=(x,y,z)=>f(-x,y,z)}return m})];
@@ -13,7 +13,7 @@ export function carve(list,vx0=Vx,fine=FINE){const pos=[],nor=[],col=[],bone=[],
   const o=lo.map(v=>Math.floor(v/vx)-1),n=hi.map((v,i)=>Math.ceil(v/vx)+1-o[i]);const g=new Int16Array(n[0]*n[1]*n[2]).fill(-1),at=(i,j,k)=>i<0||j<0||k<0||i>=n[0]||j>=n[1]||k>=n[2]?-1:g[(k*n[1]+j)*n[0]+i];
   for(let k=0;k<n[2];k++)for(let j=0;j<n[1];j++)for(let i=0;i<n[0];i++){const x=(i+o[0]+.5)*vx,y=(j+o[1]+.5)*vx,z=(k+o[2]+.5)*vx;for(let s=L.length-1;s>=0;s--)if(inside(L[s],x,y,z)){g[(k*n[1]+j)*n[0]+i]=L[s].cut?-1:s;break}}
   // cloth and skin are shaded as the round thing they are, not as a flight of steps
-  const sm=b>=NB?.92:+b===B.head||+b===B.neck?.6:.42,gc=new Map();const soft=(i,j,k,d)=>{const key=(k*n[1]+j)*n[0]+i;let g=gc.get(key);if(!g){g=[0,0,0];for(let c=-2;c<=2;c++)for(let q=-2;q<=2;q++)for(let a=-2;a<=2;a++)if((a||q||c)&&at(i+a,j+q,k+c)<0){const w=1/(a*a+q*q+c*c);g[0]+=a*w;g[1]+=q*w;g[2]+=c*w}const l=Math.hypot(...g)||1;g=g.map(v=>v/l);gc.set(key,g)}const v=[0,1,2].map(q=>d[q]*(1-sm)+g[q]*sm),l=Math.hypot(...v)||1;return v.map(q=>q/l*127)};
+  const sm=b>=NB&&b<NB+3?.92:+b===B.head||+b===B.neck?.6:.42,gc=new Map();const soft=(i,j,k,d)=>{const key=(k*n[1]+j)*n[0]+i;let g=gc.get(key);if(!g){g=[0,0,0];for(let c=-2;c<=2;c++)for(let q=-2;q<=2;q++)for(let a=-2;a<=2;a++)if((a||q||c)&&at(i+a,j+q,k+c)<0){const w=1/(a*a+q*q+c*c);g[0]+=a*w;g[1]+=q*w;g[2]+=c*w}const l=Math.hypot(...g)||1;g=g.map(v=>v/l);gc.set(key,g)}const v=[0,1,2].map(q=>d[q]*(1-sm)+g[q]*sm),l=Math.hypot(...v)||1;return v.map(q=>q/l*127)};
   const D=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];for(let k=0;k<n[2];k++)for(let j=0;j<n[1];j++)for(let i=0;i<n[0];i++){const s=at(i,j,k);if(s<0)continue;const S=L[s];const vv=S0(L[s]);let vr=1-vv/2+vv*r();const c=S.pat?S.pat((i+o[0]+.5)*vx,(j+o[1]+.5)*vx,(k+o[2]+.5)*vx,r)||S.col:S.col;
    for(let f=0;f<6;f++){const d=D[f];if(at(i+d[0],j+d[1],k+d[2])>=0)continue;const a=f>>1,u=(a+1)%3,v=(a+2)%3,base=pos.length/3;const p0=[i+o[0],j+o[1],k+o[2]];
     // darker in the corners where blocks meet
@@ -28,7 +28,7 @@ in float row;in vec3 d1,d2,d3,d4;
 const float row=0.;
 #endif
 uniform sampler2D bt;uniform float time,hw;uniform mat4 projectionMatrix,viewMatrix;out vec3 vP,vN,vC;out vec2 vG;out vec3 vL;
-void main(){int b=int(bone+.5)*3,r=int(row+.5);vec4 a=texelFetch(bt,ivec2(b,r),0),c=texelFetch(bt,ivec2(b+1,r),0),d=texelFetch(bt,ivec2(b+2,r),0);vec4 p=vec4(position,1.);if(b>65){float w=smoothstep(.02,-.16,p.z)*.8+smoothstep(.06,.12,p.z)*.7+smoothstep(1.50,1.36,p.y);p.xyz+=vec3(sin(p.y*34.+time*15.+p.z*18.),sin(p.x*30.+time*13.)*.5,sin(p.y*26.-time*17.+p.x*20.))*hw*w;}vP=vec3(dot(a,p),dot(c,p),dot(d,p));vN=normalize(vec3(dot(a.xyz,normal),dot(c.xyz,normal),dot(d.xyz,normal)));vec3 k=col.rgb*col.rgb;float s=col.a*255./255.;float gl=step(.49,s);s=floor((s-gl*.5)*16.+.5);if(s>4.5&&s<5.5){float tk=texelFetch(bt,ivec2(${(NB+XB)*3},r),0).x;p.y-=tk*.016;p.z-=tk*.004;vP=vec3(dot(a,p),dot(c,p),dot(d,p));}
+void main(){int b=int(bone+.5)*3,r=int(row+.5);vec4 a=texelFetch(bt,ivec2(b,r),0),c=texelFetch(bt,ivec2(b+1,r),0),d=texelFetch(bt,ivec2(b+2,r),0);vec4 p=vec4(position,1.);if(b>65&&b<75){float w=smoothstep(.02,-.16,p.z)*.8+smoothstep(.06,.12,p.z)*.7+smoothstep(1.50,1.36,p.y);p.xyz+=vec3(sin(p.y*34.+time*15.+p.z*18.),sin(p.x*30.+time*13.)*.5,sin(p.y*26.-time*17.+p.x*20.))*hw*w;}vP=vec3(dot(a,p),dot(c,p),dot(d,p));vN=normalize(vec3(dot(a.xyz,normal),dot(c.xyz,normal),dot(d.xyz,normal)));vec3 k=col.rgb*col.rgb;float s=col.a*255./255.;float gl=step(.49,s);s=floor((s-gl*.5)*16.+.5);if(s>4.5&&s<5.5){float tk=texelFetch(bt,ivec2(${(NB+XB)*3},r),0).x;p.y-=tk*.016;p.z-=tk*.004;vP=vec3(dot(a,p),dot(c,p),dot(d,p));}
 #ifdef CROWD
  if(s>.5){vec3 t=s<1.5?d1:s<2.5?d2:s<3.5?d3:d4;k*=t*t;}
 #endif
@@ -80,19 +80,17 @@ export function corin(K=LOOK,hood=true){const L=K.lea,D=K.lea2,W=K.coat,W2=K.coa
    Cp(HD,[-.115,1.535,-.055],[0,1.535,-.135],.050,.066,M.main,{sm:1}),Cp(HD,[.115,1.535,-.055],[0,1.535,-.135],.050,.066,M.main,{sm:1}),Cp(HD,[-.10,1.548,-.02],[-.085,1.552,.045],.044,.030,M.main,{sm:1}),Cp(HD,[.10,1.548,-.02],[.085,1.552,.045],.044,.030,M.main,{sm:1}),E(HD,0,1.475,-.165,.105,.085,.060,M.main,{sm:1}),Cp(HD,[0,1.45,-.17],[0,1.335,-.185],.072,.022,M.main,{sm:1}),Cp(HD,[-.085,1.575,-.075],[.085,1.575,-.075],.020,.020,L,{sm:1,f:(x,y,z)=>z<-.05}),E(HD,0,1.592,-.105,.070,.022,.045,M.dark,{sm:1})];
  const crown=[E(B.head,0,1.722,-.024,.097,.094,.106,H,{...hr,f:(x,y,z)=>y>1.745-Math.max(0,-z)*.9||z<-.035}),X(B.head,.02,1.808,.03,.05,.012,.05,H,hr)];
  return[...core,...limb,...hd,...face,...crown]}
-// what he carries: the sword at his hip or in his hand, and the Snuffer, folded along his forearm or sprung open
-export function gear(K=LOOK){const L=K.lea,D=K.lea2,x=-.80,y=1.415,z=-.062,st=K.steel,bl=K.blade||[.72,.75,.79],b=K.brass;const cone=(c,n,r1,r2,len)=>({c,n,r1,r2,len});const sw=K.blk||0;
+// what he carries: the sword at his hip or in his hand (the rest are in weapons.js)
+export function gear(K=LOOK){const L=K.lea,D=K.lea2,x=-.80,y=1.415,z=-.062,st=K.steel,bl=K.blade||[.72,.75,.79],b=K.brass;const sw=K.blk||0;
  const sword=[X(B.hR,x,y,z+.52,.0075,.021,.40,bl,{gl:1}),X(B.hR,x,y,z+.94,.0075,.013,.035,bl,{gl:1}),X(B.hR,x,y,z+.42,.0078,.006,.28,st,{gl:1}),X(B.hR,x,y,z+.118,.014,sw===2?.075:.092,.014,sw?b:st,{gl:1}),...(sw===1?[X(B.hR,x,y+.09,z+.14,.012,.014,.03,b,{gl:1}),X(B.hR,x,y-.09,z+.14,.012,.014,.03,b,{gl:1})]:[]),X(B.hR,x,y,z+.0,.0135,.015,.105,L),E(B.hR,x,y,z-.125,.025,.025,.025,b,{gl:1})];
  const hip=[Cp(B.pel,[.185,1.03,.055],[.178,1.09,.085],.032,.03,st,{gl:1}),X(B.pel,.180,1.065,.075,.018,.018,.075,st,{gl:1}),Cp(B.pel,[.178,1.08,.08],[.165,1.18,.125],.017,.017,L),E(B.pel,.163,1.19,.13,.026,.026,.026,b,{gl:1})];
- // the bracer it rides on is always there
- const rail=[X(B.lL,.62,1.500,-.066,.105,.010,.016,st,{gl:1}),X(B.lL,.53,1.505,-.066,.016,.016,.024,b,{gl:1}),X(B.lL,.70,1.505,-.066,.014,.016,.022,b,{gl:1})];const bell=(B1,x0,y0,dir)=>[0,1,2,3,4].map(i=>X(B1,x0+dir*i*.012,y0,-.066,.0065,[.012,.018,.023,.026,.031][i],[.012,.018,.023,.026,.031][i],b,{gl:1,f:(q,w,e)=>Math.hypot(w-y0,e+.066)<[.012,.018,.023,.026,.031][i]}));
- const fold=[...rail,X(B.lL,.60,1.518,-.066,.13,.0075,.0075,bl,{gl:1}),Cp(B.lL,[.47,1.518,-.066],[.455,1.518,-.02],.010,.007,bl,{gl:1}),...bell(B.lL,.725,1.522,1)];
- const out=[...rail,...bell(B.hL,.835,1.478,-1),X(B.hL,.965,1.478,-.066,.13,.0085,.0125,bl,{gl:1}),Cp(B.hL,[1.09,1.478,-.066],[1.155,1.478,-.030],.0115,.010,bl,{gl:1}),Cp(B.hL,[1.155,1.478,-.030],[1.160,1.478,.030],.010,.009,bl,{gl:1}),Cp(B.hL,[1.160,1.478,.030],[1.115,1.478,.066],.009,.0065,bl,{gl:1}),X(B.hL,.80,1.470,-.066,.05,.010,.010,st,{gl:1})];
- const stick=[Cp(B.hR,[x,y,z-.16],[x,y,z+.92],.0175,.0165,[.30,.17,.07])];return{sword,hip,fold,out,stick}}
+ const stick=[Cp(B.hR,[x,y,z-.16],[x,y,z+.92],.0175,.0165,[.30,.17,.07])];return{sword,hip,stick}}
 export class Folk{ // one person (Corin) drawn from the bones
  constructor(gfx,geo){this.tex=new Float32Array(BW*4);this.dt=new T.DataTexture(this.tex,BW,1,T.RGBAFormat,T.FloatType);const u={bt:{value:this.dt},hidden:{value:0},hw:{value:0},time:gfx.u.time};this.u=u;this.up=1;this.want=1;this.a1=[0,0,0];this.v1=[0,0,0];this.lag=null;const m=gfx.raw(VS,FS);Object.assign(m.uniforms,u);m.side=T.FrontSide;const d=gfx.dep(VS);Object.assign(d.uniforms,u);(gfx.extra||=[]).push(m);this.a=new T.Mesh(geo,m);this.b=new T.Mesh(geo,d);this.a.frustumCulled=this.b.frustumCulled=false;gfx.scene.add(this.a);gfx.shad.add(this.b);this.m=m;this.d=d;this.g=gfx;this.parts={}}
  // swap a coat, or show what's in his hands
  body(geo){this.a.geometry.dispose();this.a.geometry=this.b.geometry=geo}
+ // something held that isn't fixed to either hand: it has a place and a turn of its own
+ wep(i,P,Q){const o=(NB+3+i)*12,t=this.tex,[x,y,z,w]=Q;t[o]=1-2*(y*y+z*z);t[o+1]=2*(x*y-w*z);t[o+2]=2*(x*z+w*y);t[o+3]=P[0];t[o+4]=2*(x*y+w*z);t[o+5]=1-2*(x*x+z*z);t[o+6]=2*(y*z-w*x);t[o+7]=P[1];t[o+8]=2*(x*z-w*y);t[o+9]=2*(y*z+w*x);t[o+10]=1-2*(x*x+y*y);t[o+11]=P[2];this.dt.needsUpdate=true}
  part(k,geo){const o=this.parts[k];if(o){o[0].geometry.dispose();o[0].geometry=o[1].geometry=geo;return}const a=new T.Mesh(geo,this.m),b=new T.Mesh(geo,this.d);a.frustumCulled=b.frustumCulled=false;a.visible=b.visible=false;this.g.scene.add(a);this.g.shad.add(b);this.parts[k]=[a,b]}
  show(k,v){const o=this.parts[k];if(o)o[0].visible=o[1].visible=!!v}
  // keep the shadow pass from switching hidden things back on

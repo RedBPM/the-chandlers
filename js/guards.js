@@ -1,7 +1,7 @@
 // The Watch at work: what they can see and hear, what they'd mind about, and how far they'll follow you.
-import {Combat} from './combat.js';import * as A from './anim.js';import {B} from './anim.js';import {hgt} from './land.js';import {cl,mix,ss,hy,damp,dampA,wrap,qa,PI,TAU,S,C} from './util.js';
+import {Steel} from './steel.js';import * as A from './anim.js';import {B} from './anim.js';import {hgt} from './land.js';import {cl,mix,ss,hy,damp,dampA,wrap,qa,PI,TAU,S,C} from './util.js';
 const ab=Math.abs,R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],ang=(a,b)=>Math.atan2(b[0]-a[0],b[2]-a[2]),dst=(a,b)=>hy(a[0]-b[0],a[2]-b[2]);
-export class Guards extends Combat{
+export class Guards extends Steel{
  constructor(o){super(o);this.curfew=0;this.doused=[];this.wak=0}
  // ================================================================== light and dark
  // what falls on a spot indoors: candles, fires, daylight at the panes
@@ -9,7 +9,7 @@ export class Guards extends Combat{
  shade(dt){this.shT=(this.shT||0)-dt;const pl=this.pl,P=this.P;if(this.shT<=0){this.shT=.15;const n=this.g.u.night.value,w=this.inRoom=this.where();this.lit=w?this.inside(...P):cl(Math.max(1-n,.085+(n>.05?this.lampAt(...P):0)));let c=0;this.sim.near(P[0],P[2],2.6,p=>{if(!p.k.guard&&!p.panic&&!p.lay&&p.alive)c++});this.blend=c>=3&&(pl.st==='ground'||pl.st==='sit')&&pl.sp<2.4&&!this.armedNow()&&!pl.crouch&&!this.carry?1:0;this.zone=null;for(const z of this.zones)if(z.on&&P[0]>z.x0&&P[0]<z.x1&&P[2]>z.z0&&P[2]<z.z1)this.zone=z;if(w?.h&&this.trespassH?.(w.h))this.zone=this.zone||{k:'house',on:1}}
   let v=this.lit;if(pl.crouch)v*=.62;if(pl.sp>5)v*=1.2;if(this.blend)v*=this.heat>=3?.55:.12;if(pl.st==='hay'||pl.hid)v=0;if(this.skill.dark)v*=mix(.72,1,this.lit);this.conc=v;return v}
  // is there anything they'd mind about?
- cause(p){const pl=this.pl,h=this.sim.hour;if(this.carry)return['body',2.4];if(this.zone&&!this.pass)return['trespass',1.6];if(this.wanted||this.heat>=1||p&&p.wary>this.t)return['wanted',1.5];if(this.curfew&&(h>=21||h<5.5)&&!this.where())return['curfew',.8];if(!this.sheathed&&this.weap==='sword')return['blade',.5];return null}
+ cause(p){const pl=this.pl,h=this.sim.hour;if(this.carry)return['body',2.4];if(this.zone&&!this.pass)return['trespass',1.6];if(this.wanted||this.heat>=1||p&&p.wary>this.t)return['wanted',1.5];if(this.curfew&&(h>=21||h<5.5)&&!this.where())return['curfew',.8];if(!this.sheathed&&this.real)return['blade',.5];return null}
  // in good light they see you across a square. In the dark, hardly past the end of an arm
  look(p){if(p.noUp>this.t&&this.P[1]-p.p[1]>2.2)return 0;const P=this.P,e=[p.p[0],p.p[1]+1.6*p.s,p.p[2]],dx=P[0]-e[0],dz=P[2]-e[2],d=hy(dx,dz),dy=P[1]+1.2-e[1];if(d>46)return 0;const v=cl(this.conc),al=p.gs!=='calm'||p.wary>this.t;const lant=p.props?.includes('lant')&&d<5.5?.35:0;let rng=(2.0+27*Math.pow(Math.max(v,lant),.92))*(al?1.2:1)*this.D.see**.5;if(p.id==='xbow'||p.post?.high)rng*=1.2;if(d>rng&&!(p.foe&&d<3.5))return 0;const a=ab(wrap(Math.atan2(dx,dz)-p.yaw-p.lk[0]*.6)),near=d<1.5&&a<2.0&&v>.05;if(a>1.05&&!near)return 0;
   // people don't look up
@@ -27,7 +27,7 @@ export class Guards extends Combat{
  chase(p,dt){const P=this.P,ago=this.know(p),K=p.kn||p.sp0||this.last||p.p,d=dst(p.p,P),dy=P[1]-p.p[1];
   if(p.post?.high){p.want=0;p.face=ang(p.p,K);if(p.id==='xbow'&&p.vis>0&&d<36)this.engage(p);else if(ago>6)this.toSearch(p,K,8);return}
   if(ago>4.5||ago>1.2&&dst(p.p,K)<1.6&&ab(K[1]-p.p[1])<2){p.gs='search';this.toSearch(p,K,R(16,26)+this.heat*3);return}
-  if(p.id==='xbow'?d<24&&p.vis>0&&d>3:d<6.5&&ab(dy)<1.8&&p.vis>0){this.engage(p);return}
+  if(p.id==='xbow'?d<24&&p.vis>0&&d>3:d<(p.nE>this.t?3.2:6.5)&&ab(dy)<1.8&&p.vis>0){this.engage(p);return}
   const ky=K[1]-p.p[1];
   // can't get at him: shout for a while, then give it up
   p.unT=ky>2.2?(p.unT||0)+dt:Math.max(0,(p.unT||0)-dt*2);if(p.unT>18+p.seed*12){p.unT=0;p.noUp=this.t+25;p.gs='search';this.say(p,'g_lost',{loud:1});p.cool=8;this.toSearch(p,p.p,9);p.det=0;return}

@@ -2,12 +2,12 @@
 
 Written for this game: the city, the people, the cloak, the story and everything they say, the tunes and how it all plays.
 - **3D engine**: [three.js](https://threejs.org), MIT licence (`vendor/three-LICENSE.txt`).
-- **Movements**: Universal Animation Library 1 and 2 by [Quaternius](https://quaternius.com), CC0.
+- **Movements**: Universal Animation Library 1 and 2 by [Quaternius](https://quaternius.com), CC0, and the two-handed and two-dagger blows from KayKit Adventurers by [Kay Lousberg](https://kaylousberg.com), CC0.
 - **Voices** (`data/vo/`): thirty-seven invented people. Each voice was made up from a written description by [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), Apache License 2.0, and their lines are spoken by [Chatterbox Turbo](https://github.com/resemble-ai/chatterbox) by Resemble AI, MIT licence. No real person was copied.
 - **Music** (`data/mus/`): written for this game and played with notes from the Fluid (R3) General MIDI SoundFont by Frank Wen, MIT licence, as split up in [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts).
 - **Sounds** (`data/sfx.ogg` and `data/loop/`), cut, mixed and levelled for this game from:
-  - [Battle for Wesnoth](https://github.com/wesnoth/wesnoth/tree/master/data/core/sounds), GNU GPL version 2 or later: blows, blades, bows, horns, coins and the guards' cries. By Lari Nieminen (zookeeper), Leonardo Magno Sampaio (leorock116), J.W. Bjerk (eleazar), Egoboo and others. The originals are at that link.
-  - [Flare: Empyrean Campaign](https://github.com/flareteam/flare-game), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): doors, steps, cloth, coins, fire, water, wind, the anvil and birds. The parts of `sfx.ogg` and `loop/` made from these are shared under the same licence.
+  - [Battle for Wesnoth](https://github.com/wesnoth/wesnoth/tree/master/data/core/sounds), GNU GPL version 2 or later: blows, blades, the axe, the flail and the club, bows, horns, coins and the guards' cries. By Lari Nieminen (zookeeper), Leonardo Magno Sampaio (leorock116), J.W. Bjerk (eleazar), Egoboo and others. The originals are at that link.
+  - [Flare: Empyrean Campaign](https://github.com/flareteam/flare-game), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/): doors, steps, cloth, leather, chainmail, coins, fire, water, wind, the anvil and birds. The parts of `sfx.ogg` and `loop/` made from these are shared under the same licence.
   - [ESC-50](https://github.com/karolpiczak/ESC-50) by Karol J. Piczak, only the clips marked CC0 or [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/):
     - [rose_bark.wav](https://www.freesound.org/people/nfrae/sounds/100032/) by nfrae, CC0
     - [Bassdrum_Shell_Ticks.aif](https://www.freesound.org/people/RutgerMuller/sounds/103995/) by RutgerMuller, CC0

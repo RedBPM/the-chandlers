@@ -26,3 +26,15 @@ export function yardBits(Y,r,hgt){const y=(x,z)=>hgt(x,z),at=(x,z,a=0)=>Y.fr(x,y
  // something soft to land in
  Y.haypile(at(X+24.6,Z-6),1.1);Y.haypile(at(X+24.8,Z+7),1.1);Y.haypile(at(X-10,Z-9.5),1);Y.haypile(at(X+8.6,Z+9.6),1);
  for(const[u,v]of[[-22,-9],[22,-11],[-22,11],[21,11.5]])Y.post(at(X+u,Z+v,0));for(const[u,v,k,s]of[[-25,-14,'oak',1],[38,14,'oak',1.1],[38,-16,'aut',1],[-38,16,'cyp',1]])Y.tree(X+u,y(X+u,Z+v),Z+v,k,s)}
+
+// The combat yard: the same court, cleared for fighting in. Sand underfoot, racks round the edge, and braziers for when it gets dark.
+export function pitBits(Y,r,hgt){const y=(x,z)=>hgt(x,z),at=(x,z,a=0)=>Y.fr(x,y(x,z),z,a),w=[.36,.25,.15],c=[.58,.53,.45];
+ // a low kerb of timber round the sand
+ const R=9.2,n=16;for(let i=0;i<n;i++){const a=(i+.5)/n*PI*2,f=at(X+S(a)*R,Z+C(a)*R,a);Y.B(f,0,.07,0,R*Math.tan(PI/n)+.03,.10,.09,Y.v(w,.08),M.wood,2)}
+ // racks with something in them
+ for(const[u,v,a]of[[-10.6,-3,PI/2],[-10.6,3,PI/2],[10.6,-3,-PI/2],[10.6,3,-PI/2]]){const f=at(X+u,Z+v,a);for(const s of[1,-1])Y.B(f,s*1.3,.62,0,.06,.62,.07,Y.v(w,.05),M.wood,2,{c:'prop'});for(const h of[.35,1.1])Y.B(f,0,h,0,1.36,.045,.05,Y.v(w,.05),M.wood,2,{c:'thin'});for(let i=0;i<6;i++){const x=-1.05+i*.42,k=(i*7+(u>0?3:0)+(v>0?1:0))%4,q=qa(1,0,0,-.13);if(k===0){Y.B(f,x,.95,.13,.018,.95,.018,Y.v(w,.1),M.wood,1,{q});Y.B(f,x,1.93,.0,.03,.14,.012,[.6,.63,.66],M.iron,1,{q})}else if(k===1){Y.B(f,x,.62,.12,.022,.50,.008,[.62,.65,.69],M.iron,1,{q});Y.B(f,x,1.13,.055,.09,.014,.014,[.55,.42,.2],M.iron,1,{q});Y.B(f,x,1.24,.04,.015,.10,.015,[.25,.15,.09],M.wood,1,{q})}else if(k===2){Y.B(f,x,.72,.12,.019,.62,.019,Y.v(w,.1),M.wood,1,{q});Y.B(f,x+.06,1.22,.05,.11,.13,.016,[.45,.47,.5],M.iron,1,{q})}else{Y.B(f,x,.72,.12,.02,.62,.02,Y.v(w,.1),M.wood,1,{q});Y.B(f,x,1.32,.04,.11,.06,.06,[.40,.42,.45],M.iron,1,{q})}}}
+ // straw men, a bench or two, barrels, and something burning at each corner
+ for(const[u,v]of[[-6.4,-9.6],[6.4,-9.6]]){const f=at(X+u,Z+v,0);Y.B(f,0,.8,0,.06,.8,.06,Y.v(w),M.wood,2,{c:'prop'});Y.B(f,0,1.25,0,.55,.05,.05,Y.v(w),M.wood,1);Y.B(f,0,1.15,.02,.20,.32,.15,[.66,.54,.30],M.straw??M.cloth,2);Y.B(f,0,1.66,.02,.12,.14,.12,[.66,.54,.30],M.straw??M.cloth,1)}
+ for(const[u,v,a]of[[-3.2,10.6,PI],[3.2,10.6,PI]])Y.bench(at(X+u,Z+v,a));{const f=at(X+12.3,Z-8,.3);Y.barrel(f,0,0,.1);Y.barrel(f,.8,.15,.4);Y.crate(f,-1,0,.1,.5)}
+ for(const[u,v]of[[-9.4,-9.4],[9.4,-9.4],[-9.4,9.4],[9.4,9.4]]){Y.brazier(at(X+u,Z+v,0));Y.smoke.pop()}
+ Y.haypile(at(X-13.5,Z+8.5),1);for(const[u,v]of[[-22,-9],[22,-11],[-22,11],[21,11.5]])Y.post(at(X+u,Z+v,0));for(const[u,v,k,s]of[[-25,-14,'oak',1],[38,14,'oak',1.1],[38,-16,'aut',1],[-38,16,'cyp',1]])Y.tree(X+u,y(X+u,Z+v),Z+v,k,s)}

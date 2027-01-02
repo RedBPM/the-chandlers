@@ -1,6 +1,6 @@
 // Touching the world: rays, standing, walls, and finding ledges to hold. Blocks are kept in a grid so each question only looks nearby.
 import {hgt,hole,dug,QZ} from './land.js';
-const CS=4,OFF=600,W=320,XC=9000,XL=16000;
+const CS=4,OFF=600,W=320,XC=9000,XL=26000;
 export class Phys{
  constructor(cols,ledges,perch,hay,beams){const n0=cols.length,n=this.n=n0+XC;this.P=new Float32Array(n*3);this.H=new Float32Array(n*3);this.R=new Float32Array(n*9);this.k=new Array(n).fill('');this.cols=cols;this.cell=new Map();this.mark=new Int32Array(n);this.m=0;this.fc=[];for(let i=n-1;i>=n0;i--)this.fc.push(i);
   const put=this.put=(c,i)=>{this.P.set(c.p,i*3);this.H.set(c.h,i*3);const[x,y,z,w]=c.q;this.R.set([1-2*(y*y+z*z),2*(x*y+w*z),2*(x*z-w*y),2*(x*y-w*z),1-2*(x*x+z*z),2*(y*z+w*x),2*(x*z+w*y),2*(y*z-w*x),1-2*(x*x+y*y)],i*9);this.k[i]=c.k;
@@ -30,5 +30,7 @@ export class Phys{
  clear(x,y,z,h=1.7,r=.24){const p=[0,0,0];for(const t of[r+.12,h*.5,h-r]){p[0]=x;p[1]=y+t;p[2]=z;let bad=false;this.push(p,r,null,()=>{bad=true});if(bad)return false}return true}
  near(m,mk,x,z,r,fn){const k=++this.m;for(let a=Math.floor((x-r+OFF)/CS);a<=Math.floor((x+r+OFF)/CS);a++)for(let b=Math.floor((z-r+OFF)/CS);b<=Math.floor((z+r+OFF)/CS);b++){const l=m.get(a*W*4+b);if(l)for(const i of l){if(mk){if(mk[i]===k)continue;mk[i]=k}fn(i)}}}
  ledges(x,y,z,r,fn,pd=.24){this.near(this.lc,this.lm,x,z,r,i=>{const l=this.led[i],ax=l.a[0],ay=l.a[1],az=l.a[2],bx=l.b[0]-ax,by=l.b[1]-ay,bz=l.b[2]-az,q=bx*bx+by*by+bz*bz||1;const pad=Math.min(pd/l.len,.5);let t=((x-ax)*bx+(z-az)*bz)/(bx*bx+bz*bz||1);t=t<pad?pad:t>1-pad?1-pad:t;const px=ax+bx*t,py=ay+by*t,pz=az+bz*t;const d=Math.hypot(px-x,py-y,pz-z);if(d<r)fn(l,t,px,py,pz,d)})}
+ // every hold round about, long ones at several places along them
+ holds(x,y,z,r,fn){this.near(this.lc,this.lm,x,z,r,i=>{const l=this.led[i],n=l.len>.8?Math.ceil(l.len/.45):1;for(let k=0;k<n;k++){const t=(k+.5)/n,px=l.a[0]+(l.b[0]-l.a[0])*t,py=l.a[1]+(l.b[1]-l.a[1])*t,pz=l.a[2]+(l.b[2]-l.a[2])*t;if(Math.abs(py-y)<r&&Math.hypot(px-x,pz-z)<r)fn(l,t,px,py,pz)}})}
  perches(x,z,r,fn){this.near(this.pc,null,x,z,r,i=>fn(this.per[i]))}
 }
