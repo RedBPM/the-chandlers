@@ -28,7 +28,7 @@ Every key can be changed in the menu.
 
 ## Version
 
-v9.0 - Every Handhold: climbing rebuilt on proper anchor points with new movement, a climbing yard to try it in, lamps that light the street, a new market fountain and clock tower, finished tops on every stone tower, and people who let you walk away.
+v9.1 - The Parry: parries, steps and rolls really protect you now, the white flash gives you time to answer it, a caught blow bursts gold, and Hob tells you what went wrong.
 
 ## How it is made
 

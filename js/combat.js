@@ -2,8 +2,9 @@
 import {Fight,COUNTER,FIN,HARD} from './fight.js';import * as A from './anim.js';import {B} from './anim.js';import {hgt} from './land.js';import {cl,mix,ss,hy,damp,dampA,wrap,qa,qm,qv,PI,TAU,S,C} from './util.js';
 const ab=Math.abs,R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],ang=(a,b)=>Math.atan2(b[0]-a[0],b[2]-a[2]),dst=(a,b)=>hy(a[0]-b[0],a[2]-b[2]);
 const sg=(c,s,e,r=1,m=0,o)=>({c,s,e,r,m,...o});
+// win = how long the blade flashes white before the blow lands. People take a quarter to a third of a second to answer a flash, so it has to be a good deal longer than that
 // how long you have to catch a blow, how hard they hit, how long they wait between, how likely two come together
-Object.assign(HARD.easy,{win:.42,dmg:.6,gap:[1.2,2.2],two:.05,wind:1.25});Object.assign(HARD.normal,{win:.28,dmg:1,gap:[.55,1.25],two:.30,wind:1});Object.assign(HARD.hard,{win:.19,dmg:1.4,gap:[.30,.85],two:.55,wind:.84});
+Object.assign(HARD.easy,{win:.66,dmg:.6,gap:[1.2,2.2],two:.05,wind:1.25});Object.assign(HARD.normal,{win:.50,dmg:1,gap:[.55,1.25],two:.30,wind:1});Object.assign(HARD.hard,{win:.37,dmg:1.4,gap:[.30,.85],two:.55,wind:.84});
 // ---- his cuts. Four in a row if you keep time: [clip, from, to, lands at, rate, recovery]
 const CH={sword:[
   [['Sword_Regular_A',0,.43,.25,1,'Sword_Regular_A_Rec'],['Sword_Regular_B',0,.52,.27,1,'Sword_Regular_B_Rec'],['Sword_UpperCut',0,.62,.22,1.05,0],['Sword_Heavy_C',.10,.70,.53,1.15,'Sword_Heavy_C_Rec']],
@@ -38,12 +39,13 @@ export class Combat extends Fight{
   if(k.hitP&&!hot&&this.lethalOK&&this.weap==='sword'){const q=this.quiet();if(q?.k==='back'&&free){k.hitP=false;this.silent(q);return}}
   if(k.hitP){// keep time with your own blade. Hammer the button and you trip over it
    if(can)this.buf={k:'hit',t:.12};else if(act&&act.cut){if(act.t>act.hitT-.04)this.buf={k:'hit',t:.30};else{act.rush=(act.rush||0)+1;this.mshT=this.t;if(act.rush>1)this.chain=9}}else if(act)this.buf={k:'hit',t:.22}}
-  if(k.guardP){const t=this.coming();if(t&&(free||act&&!act.duo)){this.buf=null;this.parry(t);return}if(can)this.gT=0;else if(!act?.duo)this.buf={k:'guard',t:.2}}
+  if(k.guardP){const tp=this.taps=(this.taps||[]).filter(q=>this.t-q<.9),ham=tp.length>=2;tp.push(this.t);const t=ham?null:this.coming();if(t&&(free||act&&!act.duo)){this.buf=null;this.eT=null;this.taps=[];this.parry(t);return}this.eT=hot?this.foes().find(p=>p.cs==='wind'&&!p.atk.un&&dst(p.p,P)<p.atk.reach+2.4)?.atk:null;if(this.t-(this.landT??-9)<.45)this.onmiss?.('late');if(can)this.gT=0;else if(!act?.duo)this.buf={k:'guard',t:.2}}
   if(k.grabP)this.buf={k:'grab',t:.2};if(k.useP&&hot&&this.hasSnuff&&this.lock&&!this.sheathed){k.useP=false;this.buf={k:'hook',t:.2}}if(k.stunP&&this.hasSnuff)this.buf={k:'stun',t:.2};
   if(this.buf&&(this.buf.t-=dt)<0)this.buf=null;
   if(this.buf&&(can||this.buf.k==='dodge'&&act&&!act.duo&&act.t>Math.min(.12,act.can))){const b=this.buf.k;this.buf=null;this['d_'+b]?.(i)}
   // hold to keep the guard up; a tap that catches nothing leaves him open a moment
-  this.gT=(this.gT??9)+dt;if(k.guard&&(pl.st==='ground')&&hot&&this.gd>0&&!(this.whiff>0)){if(this.sheathed)this.draw();this.guardUp=true}else if(!k.guard&&this.was&&this.gT<.22&&hot)this.whiff=.16;this.was=k.guard;this.whiff=Math.max(0,(this.whiff||0)-dt);
+  this.gT=(this.gT??9)+dt;if(k.guard&&(pl.st==='ground')&&hot&&this.gd>0&&!(this.whiff>0)){if(this.sheathed)this.draw();this.guardUp=true}else if(!k.guard&&this.was&&this.gT<.22&&hot)this.whiff=.16;if(!k.guard&&this.was&&this.eT){ // a quick tap before the flash: that was your one chance at this swing, so hammering never works
+   if(this.gT<.24){this.eT.burn=1;this.onmiss?.('early')}this.eT=null}this.was=k.guard;this.whiff=Math.max(0,(this.whiff||0)-dt);
   this.gdT=(this.gdT||0)+dt;if(this.gdT>1.1)this.gd=Math.min(100,this.gd+dt*34);
   pl.guard=damp(pl.guard||0,this.guardUp?1:0,18,dt);pl.slow=this.guardUp;if(k.sheatheP&&pl.st==='ground'&&this.weap!=='none')this.sheathe(!this.sheathed);if(k.toolP&&this.hasTools!==0)this.useTool()}
  draw(){if(this.weap==='none')return;if(this.sheathed)this.sheathe(false)}
@@ -84,16 +86,24 @@ export class Combat extends Fight{
  bump0(){this.comboT=3.2}
  opened(t,T){t.cs='open';t.ct=0;t.oT=T;t.busy=null;t.act.up=null;this.anim(t,t.weap==='fist'?'Hit_Stomach':'Idle_Shield_Break',{at:.05,r:.62,k:20})}
  // ================================================================== catching a blow
- coming(){let b=null,bt=9;for(const p of this.foes())if(p.cs==='wind'&&dst(p.p,this.P)<(p.atk.reach+1.7)){const t=p.atk.T-p.ct;if(t<this.D.win*(this.skill.catch?1.3:1)&&t>-.02&&t<bt){bt=t;b=p}}return b}
+ // white on his blade: tap now and you have him. Slower swings flash for longer
+ winOf(a,p){return Math.min(this.D.win*(this.skill.catch?1.25:1)/(p.slow||1),a.T*.62)}
+ flash(p,m=0){const a=p.atk;return p.cs==='wind'&&!!a&&!a.un&&!a.burn&&a.T-p.ct<this.winOf(a,p)+m}
+ // a hair early is still a parry
+ coming(){let b=null,bt=9;for(const p of this.foes())if(p.cs==='wind'&&dst(p.p,this.P)<(p.atk.reach+1.7)){const t=p.atk.T-p.ct;if((p.atk.un?t<this.D.win:this.flash(p,.12))&&t>-.02&&t<bt){bt=t;b=p}}return b}
  parry(t){const pl=this.pl;this.draw();this.whiff=0;if(t.atk.un){ // can't be caught. He gets an arm up and pays for it
    this.guardUp=true;return}
-  const a=ang(this.P,t.p),lead=t.atk.T-t.ct;this.lock=t;pl.crouch=false;pl.act1({segs:[sg('Sword_Block',.02,.40,1.15,Math.random()<.5?1:0)],yaw:()=>ang(this.P,t.p),yk:26,can:Math.max(.10,lead+.06),out:lead+.2,T:.42,safe:lead+.16,k:26,n:'parry',hits:[[Math.max(.01,lead-.01),()=>{if(!t.alive||t.cs==='held')return;this.clash(t,1);this.sound('parry',this.chest(t),1);this.stop=.10;this.slowmo(.42,.34);this.shake=.35;const nx=t.atk?.next;t.atk=null;this.free(t);this.tokT=R(...this.D.gap)+.7;this.opened(t,{captain:1.25,voss:1.0,spear:1.5}[t.id]||1.75);t.rip=this.t+.75;t.vx=S(a)*1.8;t.vz=C(a)*1.8;this.gd=Math.min(100,this.gd+30);this.combo++;this.bump();this.stats.counters=(this.stats.counters||0)+1;this.chain=0;this.onparry?.(t)}]]})}
+  const a=ang(this.P,t.p),at=t.atk,tw=(at.hit-at.ap)/1.05,lead=Math.max(.02,Math.min(at.T-t.ct,tw+.03));
+  // he's committed the moment you move: the two blades meet at once, not when he'd have got round to it
+  t.ct=at.T-lead;if(t.up0===1)t.act.t=Math.max(t.act.t,at.ap-.05);this.lock=t;pl.crouch=false;pl.act1({segs:[sg('Sword_Block',.02,.40,1.15,Math.random()<.5?1:0)],yaw:()=>ang(this.P,t.p),yk:26,can:Math.max(.10,lead+.06),out:lead+.2,T:Math.max(.42,lead+.22),safe:lead+.16,k:26,n:'parry',hits:[[Math.max(.01,lead-.01),()=>{if(!t.alive||t.cs==='held')return;this.clash(t,1);this.ping(t);this.sound(this.weap==='sword'&&t.weap!=='fist'&&t.weap!=='stick'?'parry':'parryw',this.chest(t),1);this.stop=.10;this.slowmo(.42,.34);this.shake=.35;const nx=t.atk?.next;t.atk=null;this.free(t);this.tokT=R(...this.D.gap)+.7;this.opened(t,{captain:1.25,voss:1.0,spear:1.5}[t.id]||1.75);t.rip=this.t+.75;t.vx=S(a)*1.8;t.vz=C(a)*1.8;this.gd=Math.min(100,this.gd+30);this.combo++;this.bump();this.stats.counters=(this.stats.counters||0)+1;this.chain=0;this.onparry?.(t)}]]})}
+ // a white star where they met, so a parry never looks like a block
+ ping(t){const s=this.pl.sk.P[B.hR],h=t.act.sk.P[B.hR];this.pf={p:[(s[0]+h[0])/2,(s[1]+h[1])/2+.18,(s[2]+h[2])/2],t:0}}
  // he's wide open: one clean answer
  answer(t){const L=this.weap==='sword'?COUNTER:COUNTER.filter(m=>['kick','hook','knee'].includes(m[0])),m=this.used(L,this.ch,4),dm=this.weap==='sword'?1:.6;this.duo(t,m[1],{n:'c'+m[0]});this.pl.a.duo=1;t.opT=this.t+1.6;t.boost=dm}
  duo(t,m,o){const a=super.duo(t,m,o);a.duo=1;return a}
  silent(q){super.silent(q);if(this.pl.a)this.pl.a.duo=1}
  blow(t,v,o={}){const a=ang(this.P,t.p),c=o.at??this.chest(t),dir=[S(a),.2,C(a)];v*=(this.weap==='sword'?1.12:.55)*(1+(this.dmgUp||0));const ft=o.foot||this.weap!=='sword';if(ft)this.sound(this.weap==='stick'&&!o.foot?'thwack':'kick',c,1);else{this.sound('cut',c,1);this.fx.bleed(c,dir,o.n??18,o.v??1)}this.stop=o.stop??.07;this.shake=.4;if(this.hurt1(t,v)){const last=!this.foes().some(p=>p!==t&&dst(p.p,this.P)<9);this.die(t,{dir,hand:'R',cut:!ft&&!this.gentle&&Math.random()<.2,ko:!this.lethal});if(last)this.slowmo(.4,.5)}else if(o.push)this.knock(t,[S(a)*o.push,2,C(a)*o.push])}
- clash(p,big){const s=this.pl.sk.P[B.hR],h=p.act.sk.P[B.hR];const c=[(s[0]+h[0])/2,(s[1]+h[1])/2+.1,(s[2]+h[2])/2],st=this.weap==='sword'&&p.weap!=='fist'&&p.weap!=='stick';if(st)this.fx.spark(c,big?30:12);else this.fx.spark(c,6,'dust');this.sound(st?'clash':this.weap==='fist'?'block':'thwack',c,big?1:.8);this.stop=big?.08:.04}
+ clash(p,big){const s=this.pl.sk.P[B.hR],h=p.act.sk.P[B.hR];const c=[(s[0]+h[0])/2,(s[1]+h[1])/2+.1,(s[2]+h[2])/2],st=this.weap==='sword'&&p.weap!=='fist'&&p.weap!=='stick';if(st)this.fx.spark(c,big?30:12);else this.fx.spark(c,big?16:6,big?'spark':'dust');this.sound(st?'clash':this.weap==='fist'?'block':'thwack',c,big?1:.8);this.stop=big?.08:.04}
  // ================================================================== getting out of the way
  d_dodge(i){const pl=this.pl,t=this.lock,P=this.P,mvn=pl.im>.3,a=mvn?pl.iy:pl.yaw+PI;pl.crouch=false;this.sound('cloth',P,.7);this.chain=0;
   // whoever's already swinging swings at where he was
@@ -136,7 +146,7 @@ export class Combat extends Fight{
   case'block':p.vx=damp(p.vx,0,8,dt);p.vz=damp(p.vz,0,8,dt);p.yaw=dampA(p.yaw,to,12,dt);if(p.ct>(p.bT||.45)){p.cs='ring';p.busy=null}return;
   case'open':p.vx=damp(p.vx,0,5,dt);p.vz=damp(p.vz,0,5,dt);p.yaw=dampA(p.yaw,to,2,dt);if(p.act.end||p.act.c==='Idle_Shield_Break'&&p.act.t>.95)this.anim(p,'Idle_Tired',{k:7});if(p.ct>p.oT){p.cs='ring';p.busy=null;p.rip=0}return}}
  // the same rule for them: steel has to touch you
- foeHit(p,a){const P=this.P,pl=this.pl,d=dst(p.p,P),f=ab(wrap(ang(p.p,P)-p.yaw));if(ab(P[1]-p.p[1])>1.5||p.slip===a&&d>.7)return;const sk=p.act.sk,far=p.id==='spear'?1.75:p.id==='brute'?1.0:.92;const bl=a.fist?[sk.P[B.pel],sk.P[a.m?B.hL:B.hR]]:a.n==='shove'?[sk.P[B.pel],sk.P[B.bR]]:[sk.at(B.hR,-.8,1.415,-.2),sk.at(B.hR,-.8,1.415,far)];const g=this.gap(bl,{act:{sk:pl.sk}});if(!(g<.32||p.ct>=a.T&&d<a.reach-.10&&f<.6))return;if(this.safe()){if(p.ct>a.T)p.hitD=0;return}p.hitD=1;
+ foeHit(p,a){const P=this.P,pl=this.pl,d=dst(p.p,P),f=ab(wrap(ang(p.p,P)-p.yaw));if(ab(P[1]-p.p[1])>1.5||p.slip===a&&d>.7)return;const sk=p.act.sk,far=p.id==='spear'?1.75:p.id==='brute'?1.0:.92;const bl=a.fist?[sk.P[B.pel],sk.P[a.m?B.hL:B.hR]]:a.n==='shove'?[sk.P[B.pel],sk.P[B.bR]]:[sk.at(B.hR,-.8,1.415,-.2),sk.at(B.hR,-.8,1.415,far)];const g=this.gap(bl,{act:{sk:pl.sk}});if(!(g<.32||p.ct>=a.T&&d<a.reach-.10&&f<.6))return;if(this.safe()){if(p.ct>a.T)p.hitD=0;return}p.hitD=1;if(!a.un){this.landT=this.t;this.onmiss?.(this.guardUp?'held':'hit')}
   if(this.guardUp&&ab(wrap(ang(P,p.p)-pl.yaw))<1.4){if(!a.un){this.clash(p);this.gd-=a.dmg*1.9*(this.skill.flame?.65:1);this.gdT=0;const q=ang(p.p,P);pl.sqv=-1.4;pl.sv=[S(q)*3,C(q)*3];if(this.gd<=0){this.sound('guardbreak',this.P,1);this.ontoast?.('Your guard is broken');pl.act1({segs:[sg('Idle_Shield_Break',.05,.95,1)],drift:[S(q)*2.4,0,C(q)*2.4],dk:4,can:.75,n:'broken'})}return}this.gd=Math.max(0,this.gd-50);this.gdT=0;this.hitMe(a.dmg*.45,p.p,{heavy:a.push||a.heavy});return}
   this.hitMe(a.dmg*(p.id==='captain'?1.1:p.id==='voss'?1.2:1),p.p,{heavy:a.heavy||a.push,blunt:p.weap!=='sword'||a.n==='shove'})}
  hitMe(v,from,o={}){const b=this.fx.blood;if(o.blunt)this.fx.blood=0;const h=this.hp;super.hitMe(v,from,o);this.fx.blood=b;this.chain=0;this.gdT=0;if(this.hp<h)this.onhurt?.()}
@@ -145,8 +155,13 @@ export class Combat extends Fight{
  // somebody down but breathing
  die(p,o={}){if(!p.alive)return;if(p.noKO){p.hp=1;p.onko?.();return}if(!this.lethal&&!o.fell)o={...o,ko:1};if(o.ko){p.ko=1;p.koT=R(100,170);o={...o,quiet:o.quiet,cut:0};const b=this.fx.blood;p.pl=1;super.die(p,{...o,silent:1});if(!o.silent)this.sound(p.f?'hurt_f':'hurt_m',p.p,.7);this.stats.kills=Math.max(0,this.stats.kills-(o.fell||o.quiet?0:1));this.stats.ko=(this.stats.ko||0)+1;return}super.die(p,o)}
  // ---- a glint on the blade: pale and you can catch it, red and you can't
- glint(){const D=this.g,c=D.cam;for(const p of this.sim.L){if(p.cs!=='wind'||!p.alive||!(p.gl<.62))continue;const a=p.atk,sk=p.act.sk,u=cl(1-p.gl/.62),t=a.fist||a.n==='shove'?sk.P[a.n==='shove'?B.kR:a.m?B.hL:B.hR]:sk.at(B.hR,-.8,1.415,p.id==='spear'?1.4:.66);const now=!a.un&&p.gl<this.D.win*(this.skill.catch?1.3:1);const s=(.05+.13*S(Math.min(1,u*1.2)*PI*.5))*(now?1.35:1);const q=[c.quaternion.x,c.quaternion.y,c.quaternion.z,c.quaternion.w],col=a.un?[1,.10,.05]:now?[1,.98,.92]:[1,.72,.30];const w=qv(q,0,0,.12),P=[t[0]+w[0],t[1]+w[1],t[2]+w[2]];D.dbox(P,[s*1.5,s*.075,.002],q,col,10,.6);D.dbox(P,[s*.075,s*1.5,.002],q,col,10,.6);D.dbox(P,[s*.55,s*.10,.003],qm(q,qa(0,0,1,.785)),col,10,.6);D.dbox(P,[s*.55,s*.10,.003],qm(q,qa(0,0,1,-.785)),col,10,.6)}}
- step(dt,real){super.step(dt,real);const pl=this.pl;if((pl.st==='climb'||pl.st==='hop'||pl.st==='move'&&pl.mv?.k!=='vault')&&!this.sheathed)this.sheathe(true);if(!this.sheathed&&!this.hot&&this.hunt<2){this.ofT=(this.ofT||0)+dt;if(this.ofT>2.6&&pl.st==='ground'){this.sheathe(true);this.ofT=0}}else this.ofT=0;this.glint();for(const p of this.sim.L)if(p.ko&&!p.alive&&!p.gone&&p.dT>p.koT&&this.carry!==p&&!p.hide){p.alive=true;p.ko=0;p.hp=p.mx*.7;p.cs=null;p.busy=null;p.act.play('LayToIdle',{again:1,r:.9,k:6});p.gs=p.k.guard?'search':undefined;p.seT=18;p.sc=p.p.slice();p.wait=1.7;p.wf=p.yaw;p.found=0;p.dT=0;if(p.k.guard)this.say(p,'g_wake')}}
+ glint(){const D=this.g,c=D.cam,q=[c.quaternion.x,c.quaternion.y,c.quaternion.z,c.quaternion.w],star=(P,s,col,w=1)=>{D.dbox(P,[s*1.5,s*.075*w,.002],q,col,10,.6);D.dbox(P,[s*.075*w,s*1.5,.002],q,col,10,.6);D.dbox(P,[s*.55,s*.10*w,.003],qm(q,qa(0,0,1,.785)),col,10,.6);D.dbox(P,[s*.55,s*.10*w,.003],qm(q,qa(0,0,1,-.785)),col,10,.6)};
+  for(const p of this.sim.L){if(p.cs!=='wind'||!p.alive)continue;const a=p.atk,lit=this.flash(p);if(!(a.un?p.gl<.62:lit&&!this.noFlash))continue;const sk=p.act.sk,t=a.fist||a.n==='shove'?sk.P[a.n==='shove'?B.kR:a.m?B.hL:B.hR]:sk.at(B.hR,-.8,1.415,p.id==='spear'?1.4:.66),w=qv(q,0,0,.16),P=[t[0]+w[0],t[1]+w[1],t[2]+w[2]];
+   if(a.un){star(P,.05+.13*S(Math.min(1,cl(1-p.gl/.62)*1.2)*PI*.5),[1,.10,.05]);continue}
+   // white means one thing: tap now. It bursts open, then burns steadily until the blow lands
+   if(!a.lit0){a.lit0=this.t;if(dst(p.p,this.P)<6)this.sound('glint',p.p,1)}const u=this.t-a.lit0,s=.25+.27*Math.exp(-u*9)*Math.min(1,u*40+.3);star(P,s,[1,1,1],1.5);const k=cl(u/.16);if(k<1)for(let i=0;i<8;i++){const e=qm(q,qa(0,0,1,i*PI/4)),v=qv(e,0,.16+.34*k,0);D.dbox([P[0]+v[0],P[1]+v[1],P[2]+v[2]],[.012,.07*(1-k)+.01,.002],e,[1,1,1],10,.6)}}
+  const f=this.pf;if(f){f.t+=this.dtR||.016;const k=f.t/.34;if(k>=1)this.pf=null;else{const w=qv(q,0,0,.3),P=[f.p[0]+w[0],f.p[1]+w[1],f.p[2]+w[2]];star(P,.24*(1-k)*(1-k)+.02,[1,.90,.62],1.3);for(let i=0;i<14;i++){const e=qm(q,qa(0,0,1,i*TAU/14)),d=.12+.50*Math.sqrt(k),v=qv(e,0,d,0);D.dbox([P[0]+v[0],P[1]+v[1],P[2]+v[2]],[.011*(1-k)+.003,.085*(1-k)+.01,.002],e,[1,.86,.52],10,.5)}}}}
+ step(dt,real){super.step(dt,real);this.dtR=real;const pl=this.pl;if((pl.st==='climb'||pl.st==='hop'||pl.st==='move'&&pl.mv?.k!=='vault')&&!this.sheathed)this.sheathe(true);if(!this.sheathed&&!this.hot&&this.hunt<2){this.ofT=(this.ofT||0)+dt;if(this.ofT>2.6&&pl.st==='ground'){this.sheathe(true);this.ofT=0}}else this.ofT=0;this.glint();for(const p of this.sim.L)if(p.ko&&!p.alive&&!p.gone&&p.dT>p.koT&&this.carry!==p&&!p.hide){p.alive=true;p.ko=0;p.hp=p.mx*.7;p.cs=null;p.busy=null;p.act.play('LayToIdle',{again:1,r:.9,k:6});p.gs=p.k.guard?'search':undefined;p.seT=18;p.sc=p.p.slice();p.wait=1.7;p.wf=p.yaw;p.found=0;p.dT=0;if(p.k.guard)this.say(p,'g_wake')}}
 }
 const n4=n=>(n||0)+1;
 Combat.prototype.MV={SLASH,BACK,CHOP,SHOVE,HEAD,HOOK};
